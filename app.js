@@ -183,7 +183,7 @@ let currentTopic = null;
 async function runSearch(q, silent){
   currentTopic = null;
   lastQuery = q.trim(); if (!lastQuery) return;
-  $('#welcome').hidden = true;
+  $('#welcome').hidden = true; document.querySelector('.intro').hidden = true;
   history.replaceState(null, '', '#q=' + encodeURIComponent(lastQuery));
   if (semState === 'idle') ensureModel();
   const en = translate(lastQuery);

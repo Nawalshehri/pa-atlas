@@ -105,3 +105,8 @@ footer{text-align:center;color:var(--muted);font-size:.78rem;padding:24px 12px}
 
 .filtersbox summary{cursor:pointer;color:var(--accent);font-size:.9rem;margin:4px 2px;font-weight:600}
 @media(min-width:641px){.filtersbox summary{display:none}}
+
+.intro{background:#fff;border:1px solid var(--line);border-top:4px solid var(--accent);border-radius:var(--radius);padding:18px 22px;margin-bottom:16px}
+.intro h2{margin:0 0 6px;font-size:1.2rem;color:var(--accent)}
+.intro p{margin:0;color:#344054;font-size:.98rem;line-height:1.9}
+@media(max-width:640px){.intro{padding:14px 16px}.intro p{font-size:.92rem}}
