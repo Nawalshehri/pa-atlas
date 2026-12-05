@@ -13,7 +13,7 @@ let semState = 'idle'; // idle | loading | ready | failed
 let current = [], shown = 0, lastQuery = '';
 
 // ---------------- load ----------------
-const V = '20261205i';
+const V = '20261205k';
 async function loadJSON(u){ const r = await fetch(u + '?v=' + V); if(!r.ok) throw new Error(u); return r.json(); }
 async function init(){
   [M, P] = await Promise.all([loadJSON('data/meta.json'), loadJSON('data/papers.json')]);
@@ -184,7 +184,6 @@ async function runSearch(q, silent){
   currentTopic = null;
   lastQuery = q.trim(); if (!lastQuery) return;
   $('#welcome').hidden = true; document.querySelector('.intro').hidden = true;
-  history.replaceState(null, '', '#q=' + encodeURIComponent(lastQuery));
   if (semState === 'idle') ensureModel();
   const en = translate(lastQuery);
   const kw = keywordScores(en ? lastQuery + ' ' + en : lastQuery);
@@ -304,7 +303,6 @@ document.addEventListener('click', async e => {
 function showTopic(ti){
   currentTopic = ti; lastQuery = '';
   const t = M.topics[ti]; $('#welcome').hidden = true;
-  history.replaceState(null, '', '#topic=' + ti);
   let ids = []; for (let i = 0; i < N; i++) if (P.tp[i] === ti && passes(i)) ids.push(i);
   const s = $('#fSort').value;
   ids.sort(s === 'new' ? (a,b) => P.y[b]-P.y[a] || P.c[b]-P.c[a] : (a,b) => P.c[b]-P.c[a]);
@@ -474,6 +472,7 @@ $('#q').addEventListener('focus', () => { if (semState === 'idle') ensureModel()
 $('#more').addEventListener('click', showMore);
 function route(){
   const h = decodeURIComponent(location.hash.slice(1));
+  if (h) history.replaceState(null, '', location.pathname + location.search); // a refresh opens a clean page
   if (h.startsWith('q=')){ $('#q').value = h.slice(2); runSearch(h.slice(2)); }
   else if (h.startsWith('topic=')) showTopic(+h.slice(6));
   else if (h === 'feedback'){ go('about'); setTimeout(() => document.getElementById('feedback').scrollIntoView(), 300); }
