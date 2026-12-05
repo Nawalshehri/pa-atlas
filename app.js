@@ -13,7 +13,8 @@ let semState = 'idle'; // idle | loading | ready | failed
 let current = [], shown = 0, lastQuery = '';
 
 // ---------------- load ----------------
-async function loadJSON(u){ const r = await fetch(u); if(!r.ok) throw new Error(u); return r.json(); }
+const V = '20261205b';
+async function loadJSON(u){ const r = await fetch(u + '?v=' + V); if(!r.ok) throw new Error(u); return r.json(); }
 async function init(){
   [M, P] = await Promise.all([loadJSON('data/meta.json'), loadJSON('data/papers.json')]);
   N = P.t.length;
@@ -27,7 +28,7 @@ async function init(){
 }
 async function loadEmb(){
   try{
-    const r = await fetch('data/emb.bin'); const b = await r.arrayBuffer();
+    const r = await fetch('data/emb.bin?v=' + V); const b = await r.arrayBuffer();
     EMB = new Int8Array(b);
   }catch(e){ console.warn('emb', e); }
 }
@@ -331,7 +332,7 @@ function buildExamples(){
 function buildTree(){
   const byArea = M.areas.map(() => []);
   M.topics.forEach((t,i) => byArea[t.area].push([t,i]));
-  const order = M.areas.map((a,i)=>[a,i]).sort((a,b) => b[0].n - a[0].n);
+  const order = (M.areaOrder || M.areas.map((a,i)=>i)).map(i => [M.areas[i], i]);
   $('#tree').innerHTML = order.map(([a,ai]) => `
     <div class="area" style="--c:${a.color}">
       <h3>${esc(a.ar)}</h3><div class="en">${esc(a.en)}</div><div class="n">${fmt(a.n)} ورقة · ${byArea[ai].length} موضوعاً</div>
@@ -427,7 +428,7 @@ function initMap(){
   $('#zin').onclick = () => zoomAt(1.5, W/2, H/2);
   $('#zout').onclick = () => zoomAt(1/1.5, W/2, H/2);
   $('#zreset').onclick = () => { k = 1; ox = oy = 0; draw(); };
-  $('#legend').innerHTML = `<button class="lgt" id="lgt">المجالات ▾</button><div id="lgl">` + M.areas.map((a,i) => `<div data-area="${i}"><i style="background:${a.color}"></i>${esc(a.ar)}</div>`).join('') + '</div>';
+  $('#legend').innerHTML = `<button class="lgt" id="lgt">المجالات ▾</button><div id="lgl">` + (M.areaOrder || M.areas.map((a,i)=>i)).map(i => [M.areas[i], i]).map(([a,i]) => `<div data-area="${i}"><i style="background:${a.color}"></i>${esc(a.ar)}</div>`).join('') + '</div>';
   if (innerWidth < 700) $('#lgl').hidden = true;
   $('#lgt').onclick = () => { $('#lgl').hidden = !$('#lgl').hidden; };
   $('#legend').addEventListener('click', e => { const d = e.target.closest('[data-area]'); if (!d) return; const a = +d.dataset.area; hidden.has(a) ? hidden.delete(a) : hidden.add(a); d.classList.toggle('off'); draw(); });
