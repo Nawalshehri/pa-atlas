@@ -6,7 +6,8 @@
   "publisher": "Wiley",
   "q": "Q1",
   "sjr": "3,305",
-  "cats": "Marketing (Q1); Public Administration (Q1); Sociology and Political Science (Q1)"
+  "cats": "Marketing (Q1); Public Administration (Q1); Sociology and Political Science (Q1)",
+  "core": true
  },
  {
   "id": "S169433491",
@@ -15,7 +16,8 @@
   "publisher": "Oxford University Press",
   "q": "Q1",
   "sjr": "3,301",
-  "cats": "Marketing (Q1); Public Administration (Q1); Sociology and Political Science (Q1)"
+  "cats": "Marketing (Q1); Public Administration (Q1); Sociology and Political Science (Q1)",
+  "core": true
  },
  {
   "id": "S37623806",
@@ -24,7 +26,8 @@
   "publisher": "Taylor & Francis",
   "q": "Q1",
   "sjr": "2,540",
-  "cats": "Public Administration (Q1)"
+  "cats": "Public Administration (Q1)",
+  "core": true
  },
  {
   "id": "S201221823",
@@ -33,7 +36,8 @@
   "publisher": "Wiley",
   "q": "Q1",
   "sjr": "2,723",
-  "cats": "Public Administration (Q1); Sociology and Political Science (Q1)"
+  "cats": "Public Administration (Q1); Sociology and Political Science (Q1)",
+  "core": true
  },
  {
   "id": "S62375027",
@@ -42,7 +46,8 @@
   "publisher": "Wiley",
   "q": "Q1",
   "sjr": "1,581",
-  "cats": "Marketing (Q1); Public Administration (Q1); Sociology and Political Science (Q1)"
+  "cats": "Marketing (Q1); Public Administration (Q1); Sociology and Political Science (Q1)",
+  "core": true
  },
  {
   "id": "S106702950",
@@ -51,7 +56,8 @@
   "publisher": "SAGE Publishing",
   "q": "Q1",
   "sjr": "1,221",
-  "cats": "Public Administration (Q1); Sociology and Political Science (Q1); Marketing (Q2)"
+  "cats": "Public Administration (Q1); Sociology and Political Science (Q1); Marketing (Q2)",
+  "core": true
  },
  {
   "id": "S16140064",
@@ -60,7 +66,8 @@
   "publisher": "SAGE Publishing",
   "q": "Q1",
   "sjr": "1,163",
-  "cats": "Public Administration (Q1); Sociology and Political Science (Q1)"
+  "cats": "Public Administration (Q1); Sociology and Political Science (Q1)",
+  "core": true
  },
  {
   "id": "S63571029",
@@ -69,7 +76,8 @@
   "publisher": "Taylor & Francis",
   "q": "Q1",
   "sjr": "1,226",
-  "cats": "Business and International Management (Q1); Public Administration (Q1)"
+  "cats": "Business and International Management (Q1); Public Administration (Q1)",
+  "core": true
  },
  {
   "id": "S136809933",
@@ -78,7 +86,8 @@
   "publisher": "Taylor & Francis",
   "q": "Q1",
   "sjr": "1,097",
-  "cats": "Public Administration (Q1); Strategy and Management (Q1)"
+  "cats": "Public Administration (Q1); Strategy and Management (Q1)",
+  "core": true
  },
  {
   "id": "S5465880",
@@ -87,7 +96,8 @@
   "publisher": "SAGE Publishing",
   "q": "Q1",
   "sjr": "1,073",
-  "cats": "Public Administration (Q1); Sociology and Political Science (Q1); Marketing (Q2)"
+  "cats": "Public Administration (Q1); Sociology and Political Science (Q1); Marketing (Q2)",
+  "core": true
  },
  {
   "id": "S17185278",
@@ -96,7 +106,8 @@
   "publisher": "SAGE Publishing",
   "q": "Q1",
   "sjr": "1,011",
-  "cats": "Public Administration (Q1); Sociology and Political Science (Q1)"
+  "cats": "Public Administration (Q1); Sociology and Political Science (Q1)",
+  "core": true
  },
  {
   "id": "S128357121",
@@ -105,7 +116,8 @@
   "publisher": "Wiley",
   "q": "Q1",
   "sjr": "0,674",
-  "cats": "Sociology and Political Science (Q1); Public Administration (Q2)"
+  "cats": "Sociology and Political Science (Q1); Public Administration (Q2)",
+  "core": true
  },
  {
   "id": "S189395249",
@@ -114,7 +126,8 @@
   "publisher": "Wiley",
   "q": "Q1",
   "sjr": "0,761",
-  "cats": "Development (Q1); Public Administration (Q1)"
+  "cats": "Development (Q1); Public Administration (Q1)",
+  "core": true
  },
  {
   "id": "S162137778",
@@ -123,7 +136,8 @@
   "publisher": "Springer Science+Business Media",
   "q": "Q1",
   "sjr": "0,459",
-  "cats": "Law (Q1); Business, Management and Accounting (miscellaneous) (Q2)"
+  "cats": "Law (Q1); Business, Management and Accounting (miscellaneous) (Q2)",
+  "core": false
  },
  {
   "id": "S2735938357",
@@ -132,7 +146,8 @@
   "publisher": "Oxford University Press",
   "q": "Q1",
   "sjr": "1,988",
-  "cats": "Public Administration (Q1)"
+  "cats": "Public Administration (Q1)",
+  "core": true
  },
  {
   "id": "S171234518",
@@ -141,7 +156,8 @@
   "publisher": "Taylor & Francis",
   "q": "Q1",
   "sjr": "0,873",
-  "cats": "Development (Q1); Sociology and Political Science (Q1)"
+  "cats": "Development (Q1); Sociology and Political Science (Q1)",
+  "core": false
  },
  {
   "id": "S108218269",
@@ -150,7 +166,8 @@
   "publisher": "Wiley",
   "q": "Q1",
   "sjr": "1,536",
-  "cats": "Law (Q1); Public Administration (Q1); Sociology and Political Science (Q1)"
+  "cats": "Law (Q1); Public Administration (Q1); Sociology and Political Science (Q1)",
+  "core": true
  },
  {
   "id": "S51277951",
@@ -159,7 +176,8 @@
   "publisher": "SAGE Publishing",
   "q": "Q1",
   "sjr": "1,952",
-  "cats": "Organizational Behavior and Human Resource Management (Q1); Public Administration (Q1)"
+  "cats": "Organizational Behavior and Human Resource Management (Q1); Public Administration (Q1)",
+  "core": true
  },
  {
   "id": "S38942948",
@@ -168,7 +186,8 @@
   "publisher": "SAGE Publishing",
   "q": "Q1",
   "sjr": "1,144",
-  "cats": "Management of Technology and Innovation (Q1); Organizational Behavior and Human Resource Management (Q1); Public Administration (Q1); Strategy and Management (Q1)"
+  "cats": "Management of Technology and Innovation (Q1); Organizational Behavior and Human Resource Management (Q1); Public Administration (Q1); Strategy and Management (Q1)",
+  "core": true
  },
  {
   "id": "S90998793",
@@ -177,7 +196,8 @@
   "publisher": "Emerald Publishing Limited",
   "q": "Q1",
   "sjr": "0,659",
-  "cats": "Political Science and International Relations (Q1); Geography, Planning and Development (Q2); Management, Monitoring, Policy and Law (Q2); Public Administration (Q2)"
+  "cats": "Political Science and International Relations (Q1); Geography, Planning and Development (Q2); Management, Monitoring, Policy and Law (Q2); Public Administration (Q2)",
+  "core": true
  },
  {
   "id": "S87681011",
@@ -186,7 +206,8 @@
   "publisher": "Taylor & Francis",
   "q": "Q1",
   "sjr": "0,642",
-  "cats": "Sociology and Political Science (Q1); Accounting (Q2); Business, Management and Accounting (miscellaneous) (Q2); Finance (Q2); Public Administration (Q2)"
+  "cats": "Sociology and Political Science (Q1); Accounting (Q2); Business, Management and Accounting (miscellaneous) (Q2); Finance (Q2); Public Administration (Q2)",
+  "core": true
  },
  {
   "id": "S184729184",
@@ -195,7 +216,8 @@
   "publisher": "Wiley",
   "q": "Q3",
   "sjr": "0,309",
-  "cats": "Economics and Econometrics (Q3); Finance (Q3); Public Administration (Q3)"
+  "cats": "Economics and Econometrics (Q3); Finance (Q3); Public Administration (Q3)",
+  "core": true
  },
  {
   "id": "S180492355",
@@ -204,7 +226,8 @@
   "publisher": "SAGE Publishing",
   "q": "Q2",
   "sjr": "0,638",
-  "cats": "Economics and Econometrics (Q2); Finance (Q2); Public Administration (Q2)"
+  "cats": "Economics and Econometrics (Q2); Finance (Q2); Public Administration (Q2)",
+  "core": true
  },
  {
   "id": "S2912564958",
@@ -213,7 +236,8 @@
   "publisher": "Emerald Publishing Limited",
   "q": "Q1",
   "sjr": "0,740",
-  "cats": "Business, Management and Accounting (miscellaneous) (Q1); Public Administration (Q1); Economics and Econometrics (Q2); Finance (Q2); Strategy and Management (Q2)"
+  "cats": "Business, Management and Accounting (miscellaneous) (Q1); Public Administration (Q1); Economics and Econometrics (Q2); Finance (Q2); Strategy and Management (Q2)",
+  "core": true
  },
  {
   "id": "S178634671",
@@ -222,7 +246,8 @@
   "publisher": "Wiley",
   "q": "Q1",
   "sjr": "1,136",
-  "cats": "Business, Management and Accounting (miscellaneous) (Q1); Economics, Econometrics and Finance (miscellaneous) (Q1)"
+  "cats": "Business, Management and Accounting (miscellaneous) (Q1); Economics, Econometrics and Finance (miscellaneous) (Q1)",
+  "core": false
  },
  {
   "id": "S162934775",
@@ -231,7 +256,8 @@
   "publisher": "Emerald Publishing Limited",
   "q": "Q2",
   "sjr": "0,588",
-  "cats": "Business, Management and Accounting (miscellaneous) (Q2); Health Policy (Q2); Organizational Behavior and Human Resource Management (Q2)"
+  "cats": "Business, Management and Accounting (miscellaneous) (Q2); Health Policy (Q2); Organizational Behavior and Human Resource Management (Q2)",
+  "core": false
  },
  {
   "id": "S160034077",
@@ -240,7 +266,8 @@
   "publisher": "Lippincott Williams & Wilkins",
   "q": "Q1",
   "sjr": "0,873",
-  "cats": "Leadership and Management (Q1); Health Policy (Q2); Strategy and Management (Q2)"
+  "cats": "Leadership and Management (Q1); Health Policy (Q2); Strategy and Management (Q2)",
+  "core": false
  },
  {
   "id": "S166753014",
@@ -249,7 +276,8 @@
   "publisher": "SAGE Publishing",
   "q": "Q2",
   "sjr": "0,553",
-  "cats": "Health Policy (Q2)"
+  "cats": "Health Policy (Q2)",
+  "core": false
  },
  {
   "id": "S105625036",
@@ -258,7 +286,8 @@
   "publisher": "Lippincott Williams & Wilkins",
   "q": "Q2",
   "sjr": "0,713",
-  "cats": "Health Policy (Q2); Leadership and Management (Q2); Medicine (miscellaneous) (Q2); Strategy and Management (Q2)"
+  "cats": "Health Policy (Q2); Leadership and Management (Q2); Medicine (miscellaneous) (Q2); Strategy and Management (Q2)",
+  "core": false
  },
  {
   "id": "S107551278",
@@ -267,7 +296,8 @@
   "publisher": "Wiley",
   "q": "Q2",
   "sjr": "0,764",
-  "cats": "Health Policy (Q2); Medicine (miscellaneous) (Q2)"
+  "cats": "Health Policy (Q2); Medicine (miscellaneous) (Q2)",
+  "core": false
  },
  {
   "id": "S2765002792",
@@ -276,7 +306,8 @@
   "publisher": "Kerman Medical University",
   "q": "Q1",
   "sjr": "1,166",
-  "cats": "Health Information Management (Q1); Health Policy (Q1); Health (social science) (Q1); Leadership and Management (Q1); Management, Monitoring, Policy and Law (Q1)"
+  "cats": "Health Information Management (Q1); Health Policy (Q1); Health (social science) (Q1); Leadership and Management (Q1); Management, Monitoring, Policy and Law (Q1)",
+  "core": false
  },
  {
   "id": "S4210209709",
@@ -285,7 +316,8 @@
   "publisher": "Elsevier BV",
   "q": "Q1",
   "sjr": "1,440",
-  "cats": "Health Policy (Q1)"
+  "cats": "Health Policy (Q1)",
+  "core": false
  },
  {
   "id": "S155125020",
@@ -294,7 +326,8 @@
   "publisher": "Oxford University Press",
   "q": "Q1",
   "sjr": "1,334",
-  "cats": "Health Policy (Q1)"
+  "cats": "Health Policy (Q1)",
+  "core": false
  },
  {
   "id": "S1650206",
@@ -303,7 +336,8 @@
   "publisher": "Wiley",
   "q": "Q1",
   "sjr": "2,473",
-  "cats": "Health Policy (Q1); Public Health, Environmental and Occupational Health (Q1)"
+  "cats": "Health Policy (Q1); Public Health, Environmental and Occupational Health (Q1)",
+  "core": false
  },
  {
   "id": "S192655146",
@@ -312,7 +346,8 @@
   "publisher": "Duke University Press",
   "q": "Q1",
   "sjr": "1,323",
-  "cats": "Health Policy (Q1)"
+  "cats": "Health Policy (Q1)",
+  "core": false
  },
  {
   "id": "S201710173",
@@ -321,7 +356,8 @@
   "publisher": "Elsevier BV",
   "q": "Q1",
   "sjr": "3,575",
-  "cats": "E-learning (Q1); Law (Q1); Library and Information Sciences (Q1); Sociology and Political Science (Q1)"
+  "cats": "E-learning (Q1); Law (Q1); Library and Information Sciences (Q1); Sociology and Political Science (Q1)",
+  "core": false
  },
  {
   "id": "S85921003",
@@ -330,7 +366,8 @@
   "publisher": "Emerald Publishing Limited",
   "q": "Q2",
   "sjr": "0,642",
-  "cats": "Computer Science Applications (Q2); E-learning (Q2); Information Systems and Management (Q2); Public Administration (Q2)"
+  "cats": "Computer Science Applications (Q2); E-learning (Q2); Information Systems and Management (Q2); Public Administration (Q2)",
+  "core": true
  },
  {
   "id": "S4210232200",
@@ -339,7 +376,8 @@
   "publisher": "Association for Computing Machinery",
   "q": "Q2",
   "sjr": "0,490",
-  "cats": "Computer Networks and Communications (Q2); Computer Science Applications (Q2); Information Systems (Q2); Public Administration (Q2); Software (Q2)"
+  "cats": "Computer Networks and Communications (Q2); Computer Science Applications (Q2); Information Systems (Q2); Public Administration (Q2); Software (Q2)",
+  "core": true
  },
  {
   "id": "S119514724",
@@ -348,7 +386,8 @@
   "publisher": "Wiley",
   "q": "Q1",
   "sjr": "1,363",
-  "cats": "Management, Monitoring, Policy and Law (Q1); Public Administration (Q1); Sociology and Political Science (Q1)"
+  "cats": "Management, Monitoring, Policy and Law (Q1); Public Administration (Q1); Sociology and Political Science (Q1)",
+  "core": true
  },
  {
   "id": "S76906069",
@@ -357,6 +396,7 @@
   "publisher": "Cambridge University Press",
   "q": "Q1",
   "sjr": "0,906",
-  "cats": "Public Administration (Q1); Management, Monitoring, Policy and Law (Q2)"
+  "cats": "Public Administration (Q1); Management, Monitoring, Policy and Law (Q2)",
+  "core": true
  }
 ]

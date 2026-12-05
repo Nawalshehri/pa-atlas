@@ -131,3 +131,6 @@ footer{text-align:center;color:var(--muted);font-size:.78rem;padding:24px 12px}
 .fbbtn:disabled{opacity:.6;cursor:wait}
 .fbmsg{font-size:.9rem}.fbmsg.ok{color:#0f7b4f;font-weight:600}.fbmsg.err{color:#b42318}
 @media(max-width:640px){.fbrow{grid-template-columns:1fr}}
+
+.badge.core{color:#0f5f5a;background:#e8f2f0}
+.badge.adj{color:#8a5a00;background:#fdf3dc}

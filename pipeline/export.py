@@ -41,7 +41,7 @@ LIC={'cc-by':'CC BY','cc-by-nc':'CC BY-NC','cc-by-nc-nd':'CC BY-NC-ND','cc-by-nd
 ABS={i:[c['a'],LIC[c['lic']]] for i,c in enumerate(C) if c['a'] and c['lic'] in LIC}
 for j in J:
     j['n']=sum(1 for c in C if c['j']==j['id']); j['sjr']=float(str(j['sjr']).replace(',','.')) if j['sjr'] else None
-journals=[dict(name=j['name'].replace('The International','International'),group=j['group'],q=j['q'],sjr=j['sjr'],publisher=j['publisher'],n=j['n']) for j in J]
+journals=[dict(name=j['name'].replace('The International','International'),group=j['group'],core=bool(j.get('core')),q=j['q'],sjr=j['sjr'],publisher=j['publisher'],n=j['n']) for j in J]
 meta=dict(built=datetime.date.today().isoformat(),journals=journals,groups=list(dict.fromkeys(j['group'] for j in J)),areas=areas,topics=topics,
  years=[min(P['y']),max(P['y'])],areaOrder=[[a['ar'] for a in areas].index(w) for w in ORDER],phrases=PH,embScale=float(127/np.abs(E).max()),
  citeAs="AlShehri, N. (2026). Public Administration Research Atlas [Online research library]. https://nawalshehri.github.io/pa-atlas/")

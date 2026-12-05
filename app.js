@@ -13,7 +13,7 @@ let semState = 'idle'; // idle | loading | ready | failed
 let current = [], shown = 0, lastQuery = '';
 
 // ---------------- load ----------------
-const V = '20261205k';
+const V = '20261205l';
 async function loadJSON(u){ const r = await fetch(u + '?v=' + V); if(!r.ok) throw new Error(u); return r.json(); }
 async function init(){
   [M, P] = await Promise.all([loadJSON('data/meta.json'), loadJSON('data/papers.json')]);
@@ -64,7 +64,7 @@ function buildFilters(){
   const y0 = $('#fY0'), y1 = $('#fY1');
   for (let y = M.years[0]; y <= M.years[1]; y++){ y0.add(new Option(y, y)); y1.add(new Option(y, y)); }
   y0.value = M.years[0]; y1.value = M.years[1];
-  ['#fGroup','#fQ','#fJ','#fY0','#fY1','#fSort','#fOpen'].forEach(s => $(s).addEventListener('change', () => lastQuery || currentTopic != null ? rerun() : null));
+  ['#fGroup','#fQ','#fJ','#fY0','#fY1','#fSort','#fOpen','#fCore'].forEach(s => $(s).addEventListener('change', () => lastQuery || currentTopic != null ? rerun() : null));
 }
 function passes(i){
   const jn = M.journals[P.j[i]];
@@ -74,6 +74,7 @@ function passes(i){
   if (j !== '' && P.j[i] != +j) return false;
   const y = P.y[i]; if (y < +$('#fY0').value || y > +$('#fY1').value) return false;
   if ($('#fOpen').checked && !P.oa[i]) return false;
+  if ($('#fCore').checked && !jn.core) return false;
   return true;
 }
 
@@ -248,6 +249,7 @@ function card(i){
     <div class="badges">
       ${jn.q ? `<span class="q ${jn.q}" title="تصنيف المجلة في SCImago">${jn.q}</span>` : ''}
       <span class="badge">${esc(jn.group)}</span>
+      ${jn.core ? '' : '<span class="badge adj" title="مجلة من حقل مجاور للإدارة العامة">مجال مجاور</span>'}
       <span class="badge">استشهادات: ${fmt(P.c[i])}</span>
       ${P.oa[i] ? '<span class="badge oa">مفتوحة الوصول</span>' : ''}
       ${tp ? `<button class="chip" data-topic="${P.tp[i]}">${esc(tp.ar)}</button>` : ''}
@@ -344,11 +346,11 @@ function buildTree(){
 function buildJournals(){
   const rows = [];
   for (const g of M.groups){
-    rows.push(`<tr class="grp"><td colspan="5">${esc(g)}</td></tr>`);
+    rows.push(`<tr class="grp"><td colspan="6">${esc(g)}</td></tr>`);
     M.journals.map((j,i)=>[j,i]).filter(([j]) => j.group === g).sort((a,b) => (b[0].sjr||0) - (a[0].sjr||0))
-      .forEach(([j,i]) => rows.push(`<tr data-j="${i}"><td class="name">${esc(j.name)}</td><td>${j.q ? `<span class="q ${j.q}">${j.q}</span>` : '—'}</td><td>${j.sjr ?? '—'}</td><td>${fmt(j.n)}</td><td class="hide-m" dir="ltr" style="text-align:right">${esc(j.publisher||'')}</td></tr>`));
+      .forEach(([j,i]) => rows.push(`<tr data-j="${i}"><td class="name">${esc(j.name)}</td><td>${j.q ? `<span class="q ${j.q}">${j.q}</span>` : '—'}</td><td>${j.sjr ?? '—'}</td><td>${j.core ? '<span class="badge core">متخصصة</span>' : '<span class="badge adj">مجال مجاور</span>'}</td><td>${fmt(j.n)}</td><td class="hide-m" dir="ltr" style="text-align:right">${esc(j.publisher||'')}</td></tr>`));
   }
-  $('#jtable').innerHTML = `<table class="j"><thead><tr><th>المجلة</th><th>الربع</th><th>SJR</th><th>الأوراق</th><th class="hide-m">الناشر</th></tr></thead><tbody>${rows.join('')}</tbody></table>`;
+  $('#jtable').innerHTML = `<table class="j"><thead><tr><th>المجلة</th><th>الربع</th><th>SJR</th><th>التخصص</th><th>الأوراق</th><th class="hide-m">الناشر</th></tr></thead><tbody>${rows.join('')}</tbody></table>`;
 }
 function buildAbout(){
   $('#citeLine').textContent = `${M.citeAs}`;
