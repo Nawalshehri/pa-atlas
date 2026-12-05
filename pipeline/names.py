@@ -2,7 +2,7 @@ T={0:("السياسة الصحية والعدالة الصحية في أمريك
 1:("الحوكمة التعاونية","Collaborative governance"),2:("الابتكار في القطاع العام","Public sector innovation"),
 3:("رضا المواطنين وتوقعاتهم من الخدمات العامة","Citizen satisfaction & expectations"),4:("استخدام الأدلة في صنع السياسات","Evidence use in policymaking"),
 5:("سندات الأثر الاجتماعي والمؤسسات الاجتماعية","Social impact bonds & social enterprises"),6:("جودة الرعاية الصحية وسلامة المرضى","Healthcare quality & patient safety"),
-7:("صحة الأم والطفل وفاعلية التدخلات الصحية","Maternal & child health interventions"),8:("اتجاهات الموظفين العموميين وسلوكهم في العمل","Public employee attitudes & work behavior"),
+7:("تمويل التدخلات الصحية والمساعدات الدولية","Financing health interventions & development aid"),8:("اتجاهات الموظفين العموميين وسلوكهم في العمل","Public employee attitudes & work behavior"),
 9:("إدارة المنظمات غير الربحية","Nonprofit management"),10:("تكاليف الرعاية الصحية واستخدام الخدمات","Healthcare costs & utilization"),
 11:("التأمين الصحي الوطني والحماية المالية","National health insurance & financial protection"),12:("مكافحة الفساد","Anti-corruption"),
 13:("التعاون بين المنظمات والتنظيمات الهجينة","Inter-organizational collaboration & hybridity"),14:("تطور حقل الإدارة العامة وبحوثه","The state of public administration scholarship"),
@@ -15,7 +15,7 @@ T={0:("السياسة الصحية والعدالة الصحية في أمريك
 27:("الإدارة العامة الجديدة وما بعدها","New Public Management & post-NPM reforms"),28:("تسعير الأدوية والسياسات الدوائية","Pharmaceutical pricing & policy"),
 29:("تقارير الاستدامة وأهداف التنمية المستدامة","Sustainability reporting & SDGs"),30:("الإصلاحات الصحية الوطنية","National healthcare reforms"),
 31:("القيمة العامة والإنشاء المشترك للقيمة","Public value & value co-creation"),32:("الأمراض المزمنة وخدمات كبار السن","Chronic disease & elderly care use"),
-33:("التحسين المستمر والإدارة الرشيقة في الصحة","Lean & quality improvement in healthcare"),34:("برامج فيروس نقص المناعة والصحة الإنجابية","HIV & reproductive health programs"),
+33:("التحسين المستمر والإدارة الرشيقة في الصحة","Lean & quality improvement in healthcare"),34:("سياسات وتمويل برامج الصحة الإنجابية","Policy & financing of reproductive health programs"),
 35:("البيانات المفتوحة وحق الوصول للمعلومات","Open data & freedom of information"),36:("الرعاية الصحية الأولية","Primary healthcare"),
 37:("برنامج Medicaid والتغطية الصحية الأمريكية","Medicaid & US health coverage"),38:("أجهزة الرقابة العليا والتدقيق الحكومي","Supreme audit institutions & public auditing"),
 39:("سياسات المناخ والطاقة وتغيّر السياسات","Climate, energy & policy change"),40:("وسائل التواصل الاجتماعي في الحكومة","Social media in government"),
@@ -33,7 +33,7 @@ T={0:("السياسة الصحية والعدالة الصحية في أمريك
 63:("رؤى تطبيقية في إدارة المستشفيات","Practitioner perspectives in hospital management"),64:("الذكاء الاصطناعي في الحكومة: التبني والحوكمة","AI adoption & governance in government"),
 65:("تخطيط القوى العاملة الصحية","Health workforce planning"),66:("الشراكة بين القطاعين العام والخاص","Public–private partnerships"),
 67:("الإصلاح الصحي والتأمين الطبي في الصين","Health reform & medical insurance in China"),68:("الضرائب والسياسة الضريبية","Taxation & tax policy"),
-69:("رعاية الأمومة وما قبل الولادة","Maternal & antenatal care"),70:("الشعبوية والاستقطاب والصحة العامة","Populism, polarization & public health"),
+69:("سياسات خدمات الأمومة وتمويلها","Maternal health service policy & financing"),70:("الشعبوية والاستقطاب والصحة العامة","Populism, polarization & public health"),
 71:("نقاشات في المحاسبة والإدارة العامة","Debates in public management & accounting"),72:("الحوكمة المحلية في الصين","Local governance in China"),
 73:("قانون الرعاية الميسرة الأمريكي","Affordable Care Act politics"),74:("القيادة في القطاع العام","Public sector leadership"),
 75:("أقسام الطوارئ وتدفق المرضى","Emergency departments & patient flow"),76:("الحوكمة متعددة المستويات والحوكمة الخاصة","Multilevel & private governance"),
@@ -64,4 +64,4 @@ A=[("القيادة والموارد البشرية والسلوك التنظي�
 ("السياسة الصحية والصحة العامة","Health politics & public health","#ff7f0e",[0,15,37,70,73,88]),
 ("النظم الصحية وتمويلها","Health systems & financing","#17becf",[10,17,25,28,30,32,65,67,82,85,94,96]),
 ("إدارة المستشفيات والمنظمات الصحية","Hospital & healthcare organization management","#0b5394",[6,33,59,63,75,78,79,91]),
-("الصحة العالمية والنظم الصحية في الدول النامية","Global health & health systems in developing countries","#6a994e",[7,11,34,36,41,52,54,60,69,98])]
+("السياسات والتمويل الصحي في الدول النامية","Health policy & financing in developing countries","#6a994e",[7,11,34,36,41,52,54,60,69,98])]
