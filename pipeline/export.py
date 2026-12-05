@@ -23,6 +23,12 @@ for v in list(G.values())+[t[1] for t in T.values()]:
         if x not in STOP and len(x)>3: V.add(x)
 txt=[' '+re.sub(r'[^a-z0-9-]+',' ',(c['t']+' . '+c['a']+' . '+' . '.join(c['kw'])).lower())+' ' for c in C]
 hits={p:[i for i,t in enumerate(txt) if ' '+p+' ' in t] for p in V}
+# corpus phrases: recurring 2-3 word terms in titles and keywords (concept-like)
+from sklearn.feature_extraction.text import CountVectorizer
+cv=CountVectorizer(ngram_range=(2,3),stop_words='english',min_df=4,binary=True,token_pattern=r"[a-z0-9][a-z0-9-]+")
+cv.fit([(c['t']+' . '+' . '.join(c['kw'])).lower() for c in C])
+for p in cv.get_feature_names_out():
+    if p not in hits: hits[p]=[i for i,t in enumerate(txt) if ' '+p+' ' in t]
 PH=sorted(p for p,h in hits.items() if 0<len(h)<0.06*N)
 ph=[[] for _ in range(N)]
 for k,p in enumerate(PH):

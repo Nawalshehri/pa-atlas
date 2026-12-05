@@ -13,7 +13,7 @@ let semState = 'idle'; // idle | loading | ready | failed
 let current = [], shown = 0, lastQuery = '';
 
 // ---------------- load ----------------
-const V = '20261206b';
+const V = '20261206c';
 async function loadJSON(u){ const r = await fetch(u + '?v=' + V); if(!r.ok) throw new Error(u); return r.json(); }
 async function init(){
   [M, P] = await Promise.all([loadJSON('data/meta.json'), loadJSON('data/papers.json')]);
@@ -101,6 +101,7 @@ function keywordScores(q){
 }
 // --- exact-concept matching: phrases found in each paper's title, keywords and abstract ---
 let PHI = null;
+const GEN = new Set(['management','public','sector','government','governments','organizations','organization','services','service','policy','research','study','analysis','effect','impact','role','agencies','employees']);
 function queryPhrases(text){
   if (!PHI){ PHI = new Map(M.phrases.map((p,i) => [p,i])); }
   const w = text.toLowerCase().replace(/&/g,' ').match(/[a-z0-9-]+/g) || [];
@@ -109,7 +110,7 @@ function queryPhrases(text){
     for (let i = 0; i + n <= w.length; i++){
       if (used.slice(i, i+n).some(Boolean)) continue;
       const k = PHI.get(w.slice(i, i+n).join(' '));
-      if (k != null){ hits.push([k, n > 1 ? 1 : 0.5]); if (n > 1) list.push(w.slice(i,i+n).join(' ')); for (let j = i; j < i+n; j++) used[j] = true; }
+      if (k != null){ hits.push([k, n > 1 ? 1 : 0.5]); if (n > 1){ const g = w.slice(i,i+n); if (!GEN.has(g[0]) && !GEN.has(g[g.length-1])) list.push(g.join(' ')); } for (let j = i; j < i+n; j++) used[j] = true; }
     }
   }
   return {hits, list};
@@ -208,7 +209,8 @@ async function runSearch(q, silent){
   current = {ids, score};
   current.phrases = pq.list;
   // topics
-  const th = topicMatches(lastQuery);
+  const cnt = new Map(); for (const i of ids.slice(0, 60)) cnt.set(P.tp[i], (cnt.get(P.tp[i])||0) + 1);
+  const th = [...cnt.entries()].filter(([,c]) => c >= 6).sort((x,y) => y[1]-x[1]).slice(0, 4).map(([t]) => [M.topics[t], t]);
   $('#topicHits').innerHTML = th.length ? 'موضوعات ذات صلة: ' + th.map(([t,i]) => `<button class="chip" data-topic="${i}">${esc(t.ar)}</button>`).join('') : '';
   rerun();
 }
