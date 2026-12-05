@@ -110,3 +110,7 @@ footer{text-align:center;color:var(--muted);font-size:.78rem;padding:24px 12px}
 .intro h2{margin:0 0 6px;font-size:1.2rem;color:var(--accent)}
 .intro p{margin:0;color:#344054;font-size:.98rem;line-height:1.9}
 @media(max-width:640px){.intro{padding:14px 16px}.intro p{font-size:.92rem}}
+
+.intro .fbline{margin-top:8px;font-size:.86rem;color:var(--muted)}
+.intro a,footer a{color:var(--accent)}
+.fbbtn{display:inline-block;background:var(--accent);color:#fff!important;text-decoration:none;padding:8px 18px;border-radius:999px;font-weight:600}
