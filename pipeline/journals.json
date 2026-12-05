@@ -1,0 +1,362 @@
+[
+ {
+  "id": "S76877748",
+  "name": "Public Administration Review",
+  "group": "الإدارة العامة",
+  "publisher": "Wiley",
+  "q": "Q1",
+  "sjr": "3,305",
+  "cats": "Marketing (Q1); Public Administration (Q1); Sociology and Political Science (Q1)"
+ },
+ {
+  "id": "S169433491",
+  "name": "Journal of Public Administration Research and Theory",
+  "group": "الإدارة العامة",
+  "publisher": "Oxford University Press",
+  "q": "Q1",
+  "sjr": "3,301",
+  "cats": "Marketing (Q1); Public Administration (Q1); Sociology and Political Science (Q1)"
+ },
+ {
+  "id": "S37623806",
+  "name": "Public Management Review",
+  "group": "الإدارة العامة",
+  "publisher": "Taylor & Francis",
+  "q": "Q1",
+  "sjr": "2,540",
+  "cats": "Public Administration (Q1)"
+ },
+ {
+  "id": "S201221823",
+  "name": "Public Administration",
+  "group": "الإدارة العامة",
+  "publisher": "Wiley",
+  "q": "Q1",
+  "sjr": "2,723",
+  "cats": "Public Administration (Q1); Sociology and Political Science (Q1)"
+ },
+ {
+  "id": "S62375027",
+  "name": "Governance",
+  "group": "الإدارة العامة",
+  "publisher": "Wiley",
+  "q": "Q1",
+  "sjr": "1,581",
+  "cats": "Marketing (Q1); Public Administration (Q1); Sociology and Political Science (Q1)"
+ },
+ {
+  "id": "S106702950",
+  "name": "The American Review of Public Administration",
+  "group": "الإدارة العامة",
+  "publisher": "SAGE Publishing",
+  "q": "Q1",
+  "sjr": "1,221",
+  "cats": "Public Administration (Q1); Sociology and Political Science (Q1); Marketing (Q2)"
+ },
+ {
+  "id": "S16140064",
+  "name": "International Review of Administrative Sciences",
+  "group": "الإدارة العامة",
+  "publisher": "SAGE Publishing",
+  "q": "Q1",
+  "sjr": "1,163",
+  "cats": "Public Administration (Q1); Sociology and Political Science (Q1)"
+ },
+ {
+  "id": "S63571029",
+  "name": "International Public Management Journal",
+  "group": "الإدارة العامة",
+  "publisher": "Taylor & Francis",
+  "q": "Q1",
+  "sjr": "1,226",
+  "cats": "Business and International Management (Q1); Public Administration (Q1)"
+ },
+ {
+  "id": "S136809933",
+  "name": "Public Performance & Management Review",
+  "group": "الإدارة العامة",
+  "publisher": "Taylor & Francis",
+  "q": "Q1",
+  "sjr": "1,097",
+  "cats": "Public Administration (Q1); Strategy and Management (Q1)"
+ },
+ {
+  "id": "S5465880",
+  "name": "Administration & Society",
+  "group": "الإدارة العامة",
+  "publisher": "SAGE Publishing",
+  "q": "Q1",
+  "sjr": "1,073",
+  "cats": "Public Administration (Q1); Sociology and Political Science (Q1); Marketing (Q2)"
+ },
+ {
+  "id": "S17185278",
+  "name": "Public Policy and Administration",
+  "group": "الإدارة العامة",
+  "publisher": "SAGE Publishing",
+  "q": "Q1",
+  "sjr": "1,011",
+  "cats": "Public Administration (Q1); Sociology and Political Science (Q1)"
+ },
+ {
+  "id": "S128357121",
+  "name": "Australian Journal of Public Administration",
+  "group": "الإدارة العامة",
+  "publisher": "Wiley",
+  "q": "Q1",
+  "sjr": "0,674",
+  "cats": "Sociology and Political Science (Q1); Public Administration (Q2)"
+ },
+ {
+  "id": "S189395249",
+  "name": "Public Administration and Development",
+  "group": "الإدارة العامة",
+  "publisher": "Wiley",
+  "q": "Q1",
+  "sjr": "0,761",
+  "cats": "Development (Q1); Public Administration (Q1)"
+ },
+ {
+  "id": "S162137778",
+  "name": "Public Organization Review",
+  "group": "الإدارة العامة",
+  "publisher": "Springer Science+Business Media",
+  "q": "Q1",
+  "sjr": "0,459",
+  "cats": "Law (Q1); Business, Management and Accounting (miscellaneous) (Q2)"
+ },
+ {
+  "id": "S2735938357",
+  "name": "Perspectives on Public Management and Governance",
+  "group": "الإدارة العامة",
+  "publisher": "Oxford University Press",
+  "q": "Q1",
+  "sjr": "1,988",
+  "cats": "Public Administration (Q1)"
+ },
+ {
+  "id": "S171234518",
+  "name": "Local Government Studies",
+  "group": "الإدارة العامة",
+  "publisher": "Taylor & Francis",
+  "q": "Q1",
+  "sjr": "0,873",
+  "cats": "Development (Q1); Sociology and Political Science (Q1)"
+ },
+ {
+  "id": "S108218269",
+  "name": "Regulation & Governance",
+  "group": "الإدارة العامة",
+  "publisher": "Wiley",
+  "q": "Q1",
+  "sjr": "1,536",
+  "cats": "Law (Q1); Public Administration (Q1); Sociology and Political Science (Q1)"
+ },
+ {
+  "id": "S51277951",
+  "name": "Review of Public Personnel Administration",
+  "group": "الموارد البشرية العامة",
+  "publisher": "SAGE Publishing",
+  "q": "Q1",
+  "sjr": "1,952",
+  "cats": "Organizational Behavior and Human Resource Management (Q1); Public Administration (Q1)"
+ },
+ {
+  "id": "S38942948",
+  "name": "Public Personnel Management",
+  "group": "الموارد البشرية العامة",
+  "publisher": "SAGE Publishing",
+  "q": "Q1",
+  "sjr": "1,144",
+  "cats": "Management of Technology and Innovation (Q1); Organizational Behavior and Human Resource Management (Q1); Public Administration (Q1); Strategy and Management (Q1)"
+ },
+ {
+  "id": "S90998793",
+  "name": "International Journal of Public Sector Management",
+  "group": "الموارد البشرية العامة",
+  "publisher": "Emerald Publishing Limited",
+  "q": "Q1",
+  "sjr": "0,659",
+  "cats": "Political Science and International Relations (Q1); Geography, Planning and Development (Q2); Management, Monitoring, Policy and Law (Q2); Public Administration (Q2)"
+ },
+ {
+  "id": "S87681011",
+  "name": "Public Money & Management",
+  "group": "المالية العامة",
+  "publisher": "Taylor & Francis",
+  "q": "Q1",
+  "sjr": "0,642",
+  "cats": "Sociology and Political Science (Q1); Accounting (Q2); Business, Management and Accounting (miscellaneous) (Q2); Finance (Q2); Public Administration (Q2)"
+ },
+ {
+  "id": "S184729184",
+  "name": "Public Budgeting & Finance",
+  "group": "المالية العامة",
+  "publisher": "Wiley",
+  "q": "Q3",
+  "sjr": "0,309",
+  "cats": "Economics and Econometrics (Q3); Finance (Q3); Public Administration (Q3)"
+ },
+ {
+  "id": "S180492355",
+  "name": "Public Finance Review",
+  "group": "المالية العامة",
+  "publisher": "SAGE Publishing",
+  "q": "Q2",
+  "sjr": "0,638",
+  "cats": "Economics and Econometrics (Q2); Finance (Q2); Public Administration (Q2)"
+ },
+ {
+  "id": "S2912564958",
+  "name": "Journal of Public Budgeting Accounting & Financial Management",
+  "group": "المالية العامة",
+  "publisher": "Emerald Publishing Limited",
+  "q": "Q1",
+  "sjr": "0,740",
+  "cats": "Business, Management and Accounting (miscellaneous) (Q1); Public Administration (Q1); Economics and Econometrics (Q2); Finance (Q2); Strategy and Management (Q2)"
+ },
+ {
+  "id": "S178634671",
+  "name": "Financial Accountability and Management",
+  "group": "المالية العامة",
+  "publisher": "Wiley",
+  "q": "Q1",
+  "sjr": "1,136",
+  "cats": "Business, Management and Accounting (miscellaneous) (Q1); Economics, Econometrics and Finance (miscellaneous) (Q1)"
+ },
+ {
+  "id": "S162934775",
+  "name": "Journal of Health Organization and Management",
+  "group": "الإدارة الصحية",
+  "publisher": "Emerald Publishing Limited",
+  "q": "Q2",
+  "sjr": "0,588",
+  "cats": "Business, Management and Accounting (miscellaneous) (Q2); Health Policy (Q2); Organizational Behavior and Human Resource Management (Q2)"
+ },
+ {
+  "id": "S160034077",
+  "name": "Health Care Management Review",
+  "group": "الإدارة الصحية",
+  "publisher": "Lippincott Williams & Wilkins",
+  "q": "Q1",
+  "sjr": "0,873",
+  "cats": "Leadership and Management (Q1); Health Policy (Q2); Strategy and Management (Q2)"
+ },
+ {
+  "id": "S166753014",
+  "name": "Health Services Management Research",
+  "group": "الإدارة الصحية",
+  "publisher": "SAGE Publishing",
+  "q": "Q2",
+  "sjr": "0,553",
+  "cats": "Health Policy (Q2)"
+ },
+ {
+  "id": "S105625036",
+  "name": "Journal of Healthcare Management",
+  "group": "الإدارة الصحية",
+  "publisher": "Lippincott Williams & Wilkins",
+  "q": "Q2",
+  "sjr": "0,713",
+  "cats": "Health Policy (Q2); Leadership and Management (Q2); Medicine (miscellaneous) (Q2); Strategy and Management (Q2)"
+ },
+ {
+  "id": "S107551278",
+  "name": "The International Journal of Health Planning and Management",
+  "group": "الإدارة الصحية",
+  "publisher": "Wiley",
+  "q": "Q2",
+  "sjr": "0,764",
+  "cats": "Health Policy (Q2); Medicine (miscellaneous) (Q2)"
+ },
+ {
+  "id": "S2765002792",
+  "name": "International Journal of Health Policy and Management",
+  "group": "الإدارة الصحية",
+  "publisher": "Kerman Medical University",
+  "q": "Q1",
+  "sjr": "1,166",
+  "cats": "Health Information Management (Q1); Health Policy (Q1); Health (social science) (Q1); Leadership and Management (Q1); Management, Monitoring, Policy and Law (Q1)"
+ },
+ {
+  "id": "S4210209709",
+  "name": "Health Policy",
+  "group": "الإدارة الصحية",
+  "publisher": "Elsevier BV",
+  "q": "Q1",
+  "sjr": "1,440",
+  "cats": "Health Policy (Q1)"
+ },
+ {
+  "id": "S155125020",
+  "name": "Health Policy and Planning",
+  "group": "الإدارة الصحية",
+  "publisher": "Oxford University Press",
+  "q": "Q1",
+  "sjr": "1,334",
+  "cats": "Health Policy (Q1)"
+ },
+ {
+  "id": "S1650206",
+  "name": "Milbank Quarterly",
+  "group": "الإدارة الصحية",
+  "publisher": "Wiley",
+  "q": "Q1",
+  "sjr": "2,473",
+  "cats": "Health Policy (Q1); Public Health, Environmental and Occupational Health (Q1)"
+ },
+ {
+  "id": "S192655146",
+  "name": "Journal of Health Politics Policy and Law",
+  "group": "الإدارة الصحية",
+  "publisher": "Duke University Press",
+  "q": "Q1",
+  "sjr": "1,323",
+  "cats": "Health Policy (Q1)"
+ },
+ {
+  "id": "S201710173",
+  "name": "Government Information Quarterly",
+  "group": "الحكومة الرقمية",
+  "publisher": "Elsevier BV",
+  "q": "Q1",
+  "sjr": "3,575",
+  "cats": "E-learning (Q1); Law (Q1); Library and Information Sciences (Q1); Sociology and Political Science (Q1)"
+ },
+ {
+  "id": "S85921003",
+  "name": "Transforming Government People Process and Policy",
+  "group": "الحكومة الرقمية",
+  "publisher": "Emerald Publishing Limited",
+  "q": "Q2",
+  "sjr": "0,642",
+  "cats": "Computer Science Applications (Q2); E-learning (Q2); Information Systems and Management (Q2); Public Administration (Q2)"
+ },
+ {
+  "id": "S4210232200",
+  "name": "Digital Government Research and Practice",
+  "group": "الحكومة الرقمية",
+  "publisher": "Association for Computing Machinery",
+  "q": "Q2",
+  "sjr": "0,490",
+  "cats": "Computer Networks and Communications (Q2); Computer Science Applications (Q2); Information Systems (Q2); Public Administration (Q2); Software (Q2)"
+ },
+ {
+  "id": "S119514724",
+  "name": "Policy Studies Journal",
+  "group": "السياسات العامة",
+  "publisher": "Wiley",
+  "q": "Q1",
+  "sjr": "1,363",
+  "cats": "Management, Monitoring, Policy and Law (Q1); Public Administration (Q1); Sociology and Political Science (Q1)"
+ },
+ {
+  "id": "S76906069",
+  "name": "Journal of Public Policy",
+  "group": "السياسات العامة",
+  "publisher": "Cambridge University Press",
+  "q": "Q1",
+  "sjr": "0,906",
+  "cats": "Public Administration (Q1); Management, Monitoring, Policy and Law (Q2)"
+ }
+]
