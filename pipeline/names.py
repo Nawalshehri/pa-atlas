@@ -9,7 +9,7 @@ T={0:("السياسة الصحية والعدالة الصحية في أمريك
 15:("السياسة والصحة العالمية","Politics of global health"),16:("الحكومة الإلكترونية وتبنّي المواطنين لها","E-government & citizen adoption"),
 17:("الرعاية المتكاملة","Integrated care"),18:("استقلالية الأجهزة البيروقراطية وسمعتها","Bureaucratic autonomy & reputation"),
 19:("البيانات الحكومية المفتوحة","Open government data"),20:("إدارة الأداء ومعلومات الأداء","Performance management & performance information"),
-21:("الإدارة الاستراتيجية في القطاع العام","Strategic management in the public sector"),22:("الشفافية الحكومية","Government transparency"),
+21:("المفاهيم والأدوات الإدارية في القطاع العام","Management concepts & tools in the public sector"),22:("الشفافية الحكومية","Government transparency"),
 23:("صنع القواعد التنظيمية واستجابة الحكومة","Rulemaking & government responsiveness"),24:("الاستجابة الحكومية لجائحة كورونا","Government responses to COVID-19"),
 25:("إصلاح الأنظمة الصحية وتمويلها","Health system reform & financing"),26:("البيروقراطية التمثيلية","Representative bureaucracy"),
 27:("الإدارة العامة الجديدة وما بعدها","New Public Management & post-NPM reforms"),28:("تسعير الأدوية والسياسات الدوائية","Pharmaceutical pricing & policy"),
@@ -48,11 +48,12 @@ T={0:("السياسة الصحية والعدالة الصحية في أمريك
 93:("اللقاحات وسياسات التطعيم","Vaccines & vaccination policy"),94:("الوصول للرعاية الصحية وسلوك المرضى","Access to care & patient behavior"),
 95:("النوع الاجتماعي والمساواة في القطاع العام","Gender equity in the public sector"),96:("تقييم التقنيات الصحية وتحديد الأولويات","Health technology assessment & priority setting"),
 97:("المشاركة الإلكترونية والحوكمة الذكية","E-participation & smart governance"),98:("تعزيز النظم الصحية في الدول منخفضة الدخل","Health system strengthening in LMICs"),
-99:("المشتريات العامة والتعاقد","Public procurement & contracting")}
+99:("المشتريات العامة والتعاقد","Public procurement & contracting"),
+100:("التخطيط الاستراتيجي والإدارة الاستراتيجية","Strategic planning & strategic management")}
 A=[("القيادة والموارد البشرية والسلوك التنظيمي","Leadership, HRM & organizational behavior","#1b7f79",[8,42,44,49,55,74]),
 ("البيروقراطية والسياسة والمساواة","Bureaucracy, politics & equity","#7a5195",[18,26,50,58,87,92,95]),
 ("نظرية الإدارة العامة وإصلاحها","PA theory & reform","#5c6b7a",[13,14,21,27,71,86]),
-("الأداء والمساءلة ورضا المواطن","Performance, accountability & citizens","#d45087",[3,20,57]),
+("التخطيط الاستراتيجي والأداء والمساءلة","Strategic planning, performance & accountability","#d45087",[100,3,20,57]),
 ("المالية العامة والمحاسبة الحكومية","Public finance & government accounting","#c27c0e",[29,38,45,62,68,80]),
 ("الحوكمة التعاونية والشراكات والابتكار","Collaboration, partnerships & innovation","#2f8f3a",[1,2,5,9,31,46,66,89,99]),
 ("الحكومة الرقمية والذكاء الاصطناعي","Digital government & AI","#1f6fd1",[16,19,35,40,43,47,64,97]),

@@ -13,7 +13,7 @@ let semState = 'idle'; // idle | loading | ready | failed
 let current = [], shown = 0, lastQuery = '';
 
 // ---------------- load ----------------
-const V = '20261205l';
+const V = '20261206a';
 async function loadJSON(u){ const r = await fetch(u + '?v=' + V); if(!r.ok) throw new Error(u); return r.json(); }
 async function init(){
   [M, P] = await Promise.all([loadJSON('data/meta.json'), loadJSON('data/papers.json')]);
@@ -338,7 +338,7 @@ function buildTree(){
   $('#tree').innerHTML = order.map(([a,ai]) => `
     <div class="area" style="--c:${a.color}">
       <h3>${esc(a.ar)}</h3><div class="en">${esc(a.en)}</div><div class="n">${fmt(a.n)} ورقة · ${byArea[ai].length} موضوعاً</div>
-      <ul>${byArea[ai].sort((x,y)=>y[0].n-x[0].n).map(([t,i]) => `<li data-topic="${i}"><span>${esc(t.ar)}</span><span class="c">${fmt(t.n)}</span></li>`).join('')}</ul>
+      <ul>${byArea[ai].sort((x,y)=>(y[0].pin||0)-(x[0].pin||0) || y[0].n-x[0].n).map(([t,i]) => `<li data-topic="${i}"><span>${esc(t.ar)}</span><span class="c">${fmt(t.n)}</span></li>`).join('')}</ul>
     </div>`).join('');
 }
 
