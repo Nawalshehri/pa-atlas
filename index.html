@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
-<link rel="stylesheet" href="style.css?v=20261205g">
+<link rel="stylesheet" href="style.css?v=20261205h">
 </head>
 <body>
 <header class="top">
@@ -120,10 +120,33 @@
   </ul>
   <h3 id="fbtitle">ملاحظاتكم تطوّر المكتبة</h3>
   <p>المكتبة مشروع مفتوح للتطوير، وملاحظاتكم محلّ ترحيب وتقدير: مصطلح لم يُعطِ نتائج دقيقة، أو دراسة في غير موضعها، أو مجلة مقترحة للإضافة، أو أي فكرة لتحسين المكتبة.</p>
-  <div id="feedback" class="fbform">
-    <iframe src="https://docs.google.com/forms/d/e/1FAIpQLSc72gZpzfWLR0yiIfACnQlm6VorApsRoJakYpI5AJq3b7o-4Q/viewform?embedded=true" title="نموذج إرسال الملاحظات" loading="lazy">جارٍ التحميل…</iframe>
-  </div>
-  <p class="muted">لا يظهر النموذج؟ <a href="https://forms.gle/nKUzmspKTkAtfF6P7" target="_blank" rel="noopener">افتحه في صفحة مستقلة</a></p>
+  <form id="feedback" class="fbform" novalidate>
+    <fieldset>
+      <legend>نوع الملاحظة <span class="req">*</span></legend>
+      <div class="fbtypes">
+        <label><input type="radio" name="t" value="مصطلح لم يعطِ نتائج دقيقة" required> مصطلح لم يعطِ نتائج دقيقة</label>
+        <label><input type="radio" name="t" value="دراسة في غير موضعها"> دراسة في غير موضعها</label>
+        <label><input type="radio" name="t" value="اقتراح إضافة مجلة"> اقتراح إضافة مجلة</label>
+        <label><input type="radio" name="t" value="فكرة لتحسين المكتبة"> فكرة لتحسين المكتبة</label>
+        <label><input type="radio" name="t" value="أخرى"> أخرى</label>
+      </div>
+    </fieldset>
+    <label class="fbfield"><span>الملاحظة <span class="req">*</span></span>
+      <textarea id="fbNote" rows="5" required placeholder="اكتب ملاحظتك هنا… إن كانت عن مصطلح بحث، اذكر المصطلح الذي كتبته."></textarea>
+    </label>
+    <div class="fbrow">
+      <label class="fbfield"><span>الاسم <span class="opt">(اختياري)</span></span>
+        <input id="fbName" type="text" autocomplete="name">
+      </label>
+      <label class="fbfield"><span>البريد الإلكتروني <span class="opt">(اختياري، إن رغبت في الرد)</span></span>
+        <input id="fbEmail" type="email" autocomplete="email" dir="ltr">
+      </label>
+    </div>
+    <div class="fbactions">
+      <button type="submit" class="fbbtn" id="fbSend">إرسال الملاحظة</button>
+      <span id="fbMsg" class="fbmsg" role="status"></span>
+    </div>
+  </form>
   <h3>الاستشهاد بالمكتبة</h3>
   <p class="cite" id="citeLine"></p>
   <p class="muted" id="buildInfo"></p>
@@ -133,6 +156,6 @@
 <div id="modal" class="modal" hidden><div class="modal-card"><button class="x" id="modalX" aria-label="إغلاق">×</button><div id="modalBody"></div></div></div>
 
 <footer>أطلس أبحاث الإدارة العامة · البيانات من OpenAlex · التصنيف من SCImago<br><a href="#feedback" data-fb="1">ملاحظاتكم ومقترحاتكم محلّ ترحيب</a></footer>
-<script type="module" src="app.js?v=20261205g"></script>
+<script type="module" src="app.js?v=20261205h"></script>
 </body>
 </html>

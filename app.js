@@ -13,7 +13,7 @@ let semState = 'idle'; // idle | loading | ready | failed
 let current = [], shown = 0, lastQuery = '';
 
 // ---------------- load ----------------
-const V = '20261205g';
+const V = '20261205h';
 async function loadJSON(u){ const r = await fetch(u + '?v=' + V); if(!r.ok) throw new Error(u); return r.json(); }
 async function init(){
   [M, P] = await Promise.all([loadJSON('data/meta.json'), loadJSON('data/papers.json')]);
@@ -436,6 +436,31 @@ function initMap(){
   $('#legend').addEventListener('click', e => { const d = e.target.closest('[data-area]'); if (!d) return; const a = +d.dataset.area; hidden.has(a) ? hidden.delete(a) : hidden.add(a); d.classList.toggle('off'); draw(); });
   new ResizeObserver(size).observe(cv); size();
 }
+
+// ---------------- feedback form (posts to the library's Google Form) ----------------
+const FB_URL = 'https://docs.google.com/forms/d/e/1FAIpQLSc72gZpzfWLR0yiIfACnQlm6VorApsRoJakYpI5AJq3b7o-4Q/formResponse';
+$('#feedback').addEventListener('submit', async e => {
+  e.preventDefault();
+  const msg = $('#fbMsg'), btn = $('#fbSend');
+  const type = document.querySelector('input[name="t"]:checked');
+  const note = $('#fbNote').value.trim();
+  msg.className = 'fbmsg err';
+  if (!type){ msg.textContent = 'اختر نوع الملاحظة.'; return; }
+  if (!note){ msg.textContent = 'اكتب نص الملاحظة.'; $('#fbNote').focus(); return; }
+  const body = new URLSearchParams({
+    'entry.1738069429': type.value, 'entry.1172782139': note,
+    'entry.956068967': $('#fbName').value.trim(), 'entry.1579844734': $('#fbEmail').value.trim()
+  });
+  btn.disabled = true; msg.className = 'fbmsg'; msg.textContent = 'جارٍ الإرسال…';
+  try{
+    await fetch(FB_URL, { method: 'POST', mode: 'no-cors', body });
+    $('#feedback').reset();
+    msg.className = 'fbmsg ok'; msg.textContent = '✓ وصلت ملاحظتك، شكراً لك على المساهمة في تطوير المكتبة.';
+  }catch(err){
+    msg.className = 'fbmsg err'; msg.textContent = 'تعذّر الإرسال، تحقق من اتصالك بالإنترنت وحاول مرة أخرى.';
+  }
+  btn.disabled = false;
+});
 
 // ---------------- routing ----------------
 function go(v){
