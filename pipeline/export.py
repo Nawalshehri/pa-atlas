@@ -1,37 +1,52 @@
-import json,numpy as np,sys,os,datetime
+import json,numpy as np,sys,re,collections,datetime,os
 sys.path.insert(0,'build'); from names import T,A
-import umap
-C=json.load(open('build/corpus.json')); E=np.load('build/emb.npy'); L=np.load('build/labels.npy'); J=json.load(open('journals.json'))
-N=len(C); jidx={j['id']:i for i,j in enumerate(J)}
+C=json.load(open('build/corpus.json')); E=np.load('build/emb.npy'); L=np.load('build/labels.npy'); XY=np.load('build/xy.npy')
+J=json.load(open('journals.json')); G=json.load(open('site/data/glossary.json'))
+DROP={"النظم الصحية وتمويلها"}
+A=[a for a in A if a[0] not in DROP]
+keepT=[t for a in A for t in a[3]]; tmap={t:i for i,t in enumerate(sorted(keepT))}
 t2a={t:ai for ai,a in enumerate(A) for t in a[3]}
-if os.path.exists('build/xy.npy'): XY=np.load('build/xy.npy')
-else:
-    XY=umap.UMAP(n_neighbors=30,min_dist=0.08,metric='cosine',random_state=42).fit_transform(E); np.save('build/xy.npy',XY)
-lo,hi=np.percentile(XY,0.5,0),np.percentile(XY,99.5,0); XYn=np.clip((XY-lo)/(hi-lo),0,1)*10000
-# shape check: square map coordinates
-x=XYn[:,0].astype(int).tolist(); y=XYn[:,1].astype(int).tolist()
-topics=[]
-for k in range(100):
-    m=L==k; topics.append(dict(ar=T[k][0],en=T[k][1],area=t2a[k],n=int(m.sum()),cx=int(np.median(XYn[m,0])),cy=int(np.median(XYn[m,1]))))
-areas=[]
-for ai,a in enumerate(A):
-    m=np.isin(L,a[3]); areas.append(dict(ar=a[0],en=a[1],color=a[2],n=int(m.sum()),cx=int(np.median(XYn[m,0])),cy=int(np.median(XYn[m,1]))))
-def au(c):
-    a=c['au']; return '' if not a else (', '.join(a[:3])+(' et al.' if len(a)>3 else ''))
-P=dict(id=[c['id'] for c in C],t=[c['t'] for c in C],y=[c['y'] for c in C],j=[jidx[c['j']] for c in C],au=[au(c) for c in C],af=[c['au'] for c in C],
- doi=[c['doi'].replace('https://doi.org/','') for c in C],c=[c['c'] for c in C],tp=[int(l) for l in L],kw=['; '.join(c['kw']) for c in C],
- oa=[c['oa'] if c['oa'] else '' for c in C],x=x,y2=y)
+m=np.isin(L,keepT); idx=np.where(m)[0]
+C=[C[i] for i in idx]; E=E[idx]; L=L[idx]; XY=XY[idx]; N=len(C)
+lo=np.percentile(XY,0.05,0); hi=np.percentile(XY,99.95,0); XY=np.clip(XY,lo,hi)
+span=(hi-lo).max(); XYn=(XY-lo)/span*10000+(10000-(hi-lo)/span*10000)/2
+# phrase vocabulary
+STOP=set('of in to for and the a an on with by from at as is are be or its their into how what does do'.split())
+V=set()
+for v in list(G.values())+[t[1] for t in T.values()]:
+    w=[x for x in re.findall(r"[a-z0-9-]+",v.lower().replace('&',' '))]
+    for n in (2,3):
+        for i in range(len(w)-n+1):
+            g=w[i:i+n]
+            if g[0] not in STOP and g[-1] not in STOP: V.add(' '.join(g))
+    for x in w:
+        if x not in STOP and len(x)>3: V.add(x)
+txt=[' '+re.sub(r'[^a-z0-9-]+',' ',(c['t']+' . '+c['a']+' . '+' . '.join(c['kw'])).lower())+' ' for c in C]
+hits={p:[i for i,t in enumerate(txt) if ' '+p+' ' in t] for p in V}
+PH=sorted(p for p,h in hits.items() if 0<len(h)<0.06*N)
+ph=[[] for _ in range(N)]
+for k,p in enumerate(PH):
+    for i in hits[p]: ph[i].append(k)
+jidx={j['id']:i for i,j in enumerate(J)}
+topics=[None]*len(tmap)
+for t,i in tmap.items():
+    mm=L==t; topics[i]=dict(ar=T[t][0],en=T[t][1],area=t2a[t],n=int(mm.sum()),cx=int(np.median(XYn[mm,0])),cy=int(np.median(XYn[mm,1])))
+areas=[dict(ar=a[0],en=a[1],color=a[2],n=int(np.isin(L,a[3]).sum())) for a in A]
+au=lambda a:'' if not a else (', '.join(a[:3])+(' et al.' if len(a)>3 else ''))
+P=dict(id=[c['id'] for c in C],t=[c['t'] for c in C],y=[c['y'] for c in C],j=[jidx[c['j']] for c in C],au=[au(c['au']) for c in C],af=[c['au'] for c in C],
+ doi=[c['doi'].replace('https://doi.org/','') for c in C],c=[c['c'] for c in C],tp=[tmap[int(l)] for l in L],kw=['; '.join(c['kw']) for c in C],
+ oa=[c['oa'] or '' for c in C],x=XYn[:,0].astype(int).tolist(),y2=XYn[:,1].astype(int).tolist(),ha=[1 if len(c['a'])>100 else 0 for c in C],ph=ph)
 LIC={'cc-by':'CC BY','cc-by-nc':'CC BY-NC','cc-by-nc-nd':'CC BY-NC-ND','cc-by-nd':'CC BY-ND','cc-by-sa':'CC BY-SA','cc-by-nc-sa':'CC BY-NC-SA','public-domain':'Public domain (CC0)','cc0':'CC0'}
 ABS={i:[c['a'],LIC[c['lic']]] for i,c in enumerate(C) if c['a'] and c['lic'] in LIC}
 for j in J:
     j['n']=sum(1 for c in C if c['j']==j['id']); j['sjr']=float(str(j['sjr']).replace(',','.')) if j['sjr'] else None
 journals=[dict(name=j['name'].replace('The International','International'),group=j['group'],q=j['q'],sjr=j['sjr'],publisher=j['publisher'],n=j['n']) for j in J]
-groups=list(dict.fromkeys(j['group'] for j in J))
-meta=dict(built=datetime.date.today().isoformat(),journals=journals,groups=groups,areas=areas,topics=topics,years=[min(P['y']),max(P['y'])],
+meta=dict(built=datetime.date.today().isoformat(),journals=journals,groups=list(dict.fromkeys(j['group'] for j in J)),areas=areas,topics=topics,
+ years=[min(P['y']),max(P['y'])],phrases=PH,embScale=float(127/np.abs(E).max()),
  citeAs="AlShehri, N. (2026). Public Administration Research Atlas [Online research library]. https://nawalshehri.github.io/pa-atlas/")
-os.makedirs('site/data',exist_ok=True)
-json.dump(meta,open('site/data/meta.json','w'),ensure_ascii=False,separators=(',',':'))
-json.dump(P,open('site/data/papers.json','w'),ensure_ascii=False,separators=(',',':'))
-json.dump(ABS,open('site/data/abstracts.json','w'),ensure_ascii=False,separators=(',',':'))
-q=np.clip(np.round(E*(127/np.abs(E).max())),-127,127).astype(np.int8); q.tofile('site/data/emb.bin')
-print(N,len(ABS),{f:os.path.getsize('site/data/'+f)//1024 for f in os.listdir('site/data')})
+D='site/data/'
+json.dump(meta,open(D+'meta.json','w'),ensure_ascii=False,separators=(',',':'))
+json.dump(P,open(D+'papers.json','w'),ensure_ascii=False,separators=(',',':'))
+json.dump(ABS,open(D+'abstracts.json','w'),ensure_ascii=False,separators=(',',':'))
+np.clip(np.round(E*meta['embScale']),-127,127).astype(np.int8).tofile(D+'emb.bin')
+print(N,len(PH),len(ABS),'TL' ,'transformational leadership' in PH, {f:os.path.getsize(D+f)//1024 for f in os.listdir(D)})

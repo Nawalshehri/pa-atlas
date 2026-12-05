@@ -97,6 +97,33 @@ function keywordScores(q){
   }
   return {out, any};
 }
+// --- exact-concept matching: phrases found in each paper's title, keywords and abstract ---
+let PHI = null;
+function queryPhrases(text){
+  if (!PHI){ PHI = new Map(M.phrases.map((p,i) => [p,i])); }
+  const w = text.toLowerCase().replace(/&/g,' ').match(/[a-z0-9-]+/g) || [];
+  const used = new Array(w.length).fill(false); const hits = []; const list = [];
+  for (const n of [3,2,1]){
+    for (let i = 0; i + n <= w.length; i++){
+      if (used.slice(i, i+n).some(Boolean)) continue;
+      const k = PHI.get(w.slice(i, i+n).join(' '));
+      if (k != null){ hits.push([k, n > 1 ? 1 : 0.5]); if (n > 1) list.push(w.slice(i,i+n).join(' ')); for (let j = i; j < i+n; j++) used[j] = true; }
+    }
+  }
+  return {hits, list};
+}
+function phraseBoost(pq){
+  const out = new Float32Array(N); if (!pq.hits.length) return out;
+  const tot = pq.hits.reduce((s,h) => s + h[1], 0);
+  const want = new Map(pq.hits);
+  for (let i = 0; i < N; i++){
+    const ph = P.ph[i]; if (!ph.length) continue;
+    let s = 0; for (const k of ph){ const v = want.get(k); if (v) s += v; }
+    if (s) out[i] = s / tot;
+  }
+  return out;
+}
+
 // --- Arabic → English glossary (public administration terms) ---
 let GL = null;
 const normAr = s => s.replace(/[ً-ْـ]/g,'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه');
@@ -160,22 +187,25 @@ async function runSearch(q, silent){
   if (semState === 'idle') ensureModel();
   const en = translate(lastQuery);
   const kw = keywordScores(en ? lastQuery + ' ' + en : lastQuery);
+  const pq = queryPhrases(en || lastQuery);
+  const pb = phraseBoost(pq);
   let score;
   if (semState === 'ready' && EMB){
     const qv = await embedQuery(lastQuery);
     const sem = semScores(qv);
     const scale = M.embScale || 127;
     score = new Float32Array(N);
-    for (let i = 0; i < N; i++) score[i] = sem[i] / scale + 0.04 * kw.out[i] - (P.ha[i] ? 0 : 0.03);
+    for (let i = 0; i < N; i++) score[i] = sem[i] / scale + 0.04 * kw.out[i] + 0.12 * pb[i] - (P.ha[i] ? 0 : 0.03);
   } else {
     score = kw.out;
-    for (let i = 0; i < N; i++) if (score[i]) score[i] += Math.log1p(P.c[i]) * 0.001;
+    for (let i = 0; i < N; i++){ score[i] += pb[i]; if (score[i]) score[i] += Math.log1p(P.c[i]) * 0.001; }
   }
   let ids = [];
   for (let i = 0; i < N; i++) if (score[i] > 0) ids.push(i);
   ids.sort((a,b) => score[b] - score[a]);
   if (semState === 'ready') ids = ids.slice(0, 600); // semantic: keep the closest 600
   current = {ids, score};
+  current.phrases = pq.list;
   // topics
   const th = topicMatches(lastQuery);
   $('#topicHits').innerHTML = th.length ? 'موضوعات ذات صلة: ' + th.map(([t,i]) => `<button class="chip" data-topic="${i}">${esc(t.ar)}</button>`).join('') : '';
@@ -192,6 +222,7 @@ function rerun(){
   $('#results').innerHTML = '';
   $('#resInfo').textContent = ids.length
     ? (semState === 'ready' ? `أقرب ${fmt(ids.length)} ورقة لموضوعك` : `${fmt(ids.length)} ورقة تحتوي كلمات البحث`)
+    + (current.phrases && current.phrases.length ? ` — الأوراق التي تتناول «${current.phrases.join('»، «')}» تحديداً تظهر أولاً` : '')
     : (semState === 'loading' ? 'لا نتائج بالكلمات المفتاحية بعد — انتظر اكتمال تجهيز البحث بالمعنى، وستظهر النتائج تلقائياً.' : 'لا توجد نتائج مطابقة للفلاتر المختارة.');
   showMore();
 }
