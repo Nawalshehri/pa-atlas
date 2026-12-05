@@ -13,7 +13,7 @@ let semState = 'idle'; // idle | loading | ready | failed
 let current = [], shown = 0, lastQuery = '';
 
 // ---------------- load ----------------
-const V = '20261205h';
+const V = '20261205i';
 async function loadJSON(u){ const r = await fetch(u + '?v=' + V); if(!r.ok) throw new Error(u); return r.json(); }
 async function init(){
   [M, P] = await Promise.all([loadJSON('data/meta.json'), loadJSON('data/papers.json')]);
@@ -284,7 +284,7 @@ $('#modal').addEventListener('click', e => { if (e.target.id === 'modal') $('#mo
 
 document.addEventListener('click', async e => {
   const fb = e.target.closest('[data-fb]');
-  if (fb){ e.preventDefault(); go('about'); setTimeout(() => document.getElementById('fbtitle').scrollIntoView({behavior:'smooth'}), 50); return; }
+  if (fb){ e.preventDefault(); go('about'); setTimeout(() => document.getElementById('feedback').scrollIntoView({behavior:'smooth'}), 50); return; }
   const t = e.target.closest('[data-topic],[data-similar],[data-cite],[data-toggle],[data-ex],[data-j]');
   if (!t) return;
   if (t.dataset.topic != null){ $('#modal').hidden = true; go('search'); showTopic(+t.dataset.topic); }
@@ -476,7 +476,7 @@ function route(){
   const h = decodeURIComponent(location.hash.slice(1));
   if (h.startsWith('q=')){ $('#q').value = h.slice(2); runSearch(h.slice(2)); }
   else if (h.startsWith('topic=')) showTopic(+h.slice(6));
-  else if (h === 'feedback'){ go('about'); setTimeout(() => document.getElementById('fbtitle').scrollIntoView(), 300); }
+  else if (h === 'feedback'){ go('about'); setTimeout(() => document.getElementById('feedback').scrollIntoView(), 300); }
 }
 if (innerWidth <= 640) $('#fbox').open = false;
 init().catch(e => { console.error(e); $('#stats').textContent = 'تعذّر تحميل البيانات.'; });
