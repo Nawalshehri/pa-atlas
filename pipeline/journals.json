@@ -7,7 +7,8 @@
   "q": "Q1",
   "sjr": "3,305",
   "cats": "Marketing (Q1); Public Administration (Q1); Sociology and Political Science (Q1)",
-  "core": true
+  "core": true,
+  "url": "https://onlinelibrary.wiley.com/journal/15406210"
  },
  {
   "id": "S169433491",
@@ -17,7 +18,8 @@
   "q": "Q1",
   "sjr": "3,301",
   "cats": "Marketing (Q1); Public Administration (Q1); Sociology and Political Science (Q1)",
-  "core": true
+  "core": true,
+  "url": "https://academic.oup.com/jpart"
  },
  {
   "id": "S37623806",
@@ -27,7 +29,8 @@
   "q": "Q1",
   "sjr": "2,540",
   "cats": "Public Administration (Q1)",
-  "core": true
+  "core": true,
+  "url": "https://www.tandfonline.com/toc/rpxm20/current"
  },
  {
   "id": "S201221823",
@@ -37,7 +40,8 @@
   "q": "Q1",
   "sjr": "2,723",
   "cats": "Public Administration (Q1); Sociology and Political Science (Q1)",
-  "core": true
+  "core": true,
+  "url": "https://onlinelibrary.wiley.com/journal/14679299"
  },
  {
   "id": "S62375027",
@@ -47,7 +51,8 @@
   "q": "Q1",
   "sjr": "1,581",
   "cats": "Marketing (Q1); Public Administration (Q1); Sociology and Political Science (Q1)",
-  "core": true
+  "core": true,
+  "url": "https://onlinelibrary.wiley.com/journal/14680491"
  },
  {
   "id": "S106702950",
@@ -57,7 +62,8 @@
   "q": "Q1",
   "sjr": "1,221",
   "cats": "Public Administration (Q1); Sociology and Political Science (Q1); Marketing (Q2)",
-  "core": true
+  "core": true,
+  "url": "https://journals.sagepub.com/home/arp"
  },
  {
   "id": "S16140064",
@@ -67,7 +73,8 @@
   "q": "Q1",
   "sjr": "1,163",
   "cats": "Public Administration (Q1); Sociology and Political Science (Q1)",
-  "core": true
+  "core": true,
+  "url": "https://journals.sagepub.com/home/ras"
  },
  {
   "id": "S63571029",
@@ -77,7 +84,8 @@
   "q": "Q1",
   "sjr": "1,226",
   "cats": "Business and International Management (Q1); Public Administration (Q1)",
-  "core": true
+  "core": true,
+  "url": "https://www.tandfonline.com/toc/upmj20/current"
  },
  {
   "id": "S136809933",
@@ -87,7 +95,8 @@
   "q": "Q1",
   "sjr": "1,097",
   "cats": "Public Administration (Q1); Strategy and Management (Q1)",
-  "core": true
+  "core": true,
+  "url": "https://www.tandfonline.com/journals/mpmr20"
  },
  {
   "id": "S5465880",
@@ -97,7 +106,8 @@
   "q": "Q1",
   "sjr": "1,073",
   "cats": "Public Administration (Q1); Sociology and Political Science (Q1); Marketing (Q2)",
-  "core": true
+  "core": true,
+  "url": "https://journals.sagepub.com/home/aas"
  },
  {
   "id": "S17185278",
@@ -107,7 +117,8 @@
   "q": "Q1",
   "sjr": "1,011",
   "cats": "Public Administration (Q1); Sociology and Political Science (Q1)",
-  "core": true
+  "core": true,
+  "url": "https://journals.sagepub.com/home/ppa"
  },
  {
   "id": "S128357121",
@@ -117,7 +128,8 @@
   "q": "Q1",
   "sjr": "0,674",
   "cats": "Sociology and Political Science (Q1); Public Administration (Q2)",
-  "core": true
+  "core": true,
+  "url": "https://onlinelibrary.wiley.com/journal/14678500"
  },
  {
   "id": "S189395249",
@@ -127,7 +139,8 @@
   "q": "Q1",
   "sjr": "0,761",
   "cats": "Development (Q1); Public Administration (Q1)",
-  "core": true
+  "core": true,
+  "url": "https://onlinelibrary.wiley.com/journal/1099162X"
  },
  {
   "id": "S162137778",
@@ -137,7 +150,8 @@
   "q": "Q1",
   "sjr": "0,459",
   "cats": "Law (Q1); Business, Management and Accounting (miscellaneous) (Q2)",
-  "core": false
+  "core": false,
+  "url": "https://link.springer.com/journal/11115"
  },
  {
   "id": "S2735938357",
@@ -147,7 +161,8 @@
   "q": "Q1",
   "sjr": "1,988",
   "cats": "Public Administration (Q1)",
-  "core": true
+  "core": true,
+  "url": "https://academic.oup.com/ppmg"
  },
  {
   "id": "S171234518",
@@ -157,7 +172,8 @@
   "q": "Q1",
   "sjr": "0,873",
   "cats": "Development (Q1); Sociology and Political Science (Q1)",
-  "core": false
+  "core": false,
+  "url": "https://www.tandfonline.com/toc/flgs20/current"
  },
  {
   "id": "S108218269",
@@ -167,7 +183,8 @@
   "q": "Q1",
   "sjr": "1,536",
   "cats": "Law (Q1); Public Administration (Q1); Sociology and Political Science (Q1)",
-  "core": true
+  "core": true,
+  "url": "https://onlinelibrary.wiley.com/journal/17485991"
  },
  {
   "id": "S51277951",
@@ -177,7 +194,8 @@
   "q": "Q1",
   "sjr": "1,952",
   "cats": "Organizational Behavior and Human Resource Management (Q1); Public Administration (Q1)",
-  "core": true
+  "core": true,
+  "url": "https://journals.sagepub.com/home/rop"
  },
  {
   "id": "S38942948",
@@ -187,7 +205,8 @@
   "q": "Q1",
   "sjr": "1,144",
   "cats": "Management of Technology and Innovation (Q1); Organizational Behavior and Human Resource Management (Q1); Public Administration (Q1); Strategy and Management (Q1)",
-  "core": true
+  "core": true,
+  "url": "https://journals.sagepub.com/home/ppm"
  },
  {
   "id": "S90998793",
@@ -197,7 +216,8 @@
   "q": "Q1",
   "sjr": "0,659",
   "cats": "Political Science and International Relations (Q1); Geography, Planning and Development (Q2); Management, Monitoring, Policy and Law (Q2); Public Administration (Q2)",
-  "core": true
+  "core": true,
+  "url": "https://www.emerald.com/insight/publication/issn/0951-3558"
  },
  {
   "id": "S87681011",
@@ -207,7 +227,8 @@
   "q": "Q1",
   "sjr": "0,642",
   "cats": "Sociology and Political Science (Q1); Accounting (Q2); Business, Management and Accounting (miscellaneous) (Q2); Finance (Q2); Public Administration (Q2)",
-  "core": true
+  "core": true,
+  "url": "https://www.tandfonline.com/journals/rpmm20"
  },
  {
   "id": "S184729184",
@@ -217,7 +238,8 @@
   "q": "Q3",
   "sjr": "0,309",
   "cats": "Economics and Econometrics (Q3); Finance (Q3); Public Administration (Q3)",
-  "core": true
+  "core": true,
+  "url": "https://onlinelibrary.wiley.com/journal/15405850"
  },
  {
   "id": "S180492355",
@@ -227,7 +249,8 @@
   "q": "Q2",
   "sjr": "0,638",
   "cats": "Economics and Econometrics (Q2); Finance (Q2); Public Administration (Q2)",
-  "core": true
+  "core": true,
+  "url": "https://journals.sagepub.com/home/pfr"
  },
  {
   "id": "S2912564958",
@@ -237,7 +260,8 @@
   "q": "Q1",
   "sjr": "0,740",
   "cats": "Business, Management and Accounting (miscellaneous) (Q1); Public Administration (Q1); Economics and Econometrics (Q2); Finance (Q2); Strategy and Management (Q2)",
-  "core": true
+  "core": true,
+  "url": "https://www.emerald.com/insight/publication/issn/1096-3367"
  },
  {
   "id": "S178634671",
@@ -247,7 +271,8 @@
   "q": "Q1",
   "sjr": "1,136",
   "cats": "Business, Management and Accounting (miscellaneous) (Q1); Economics, Econometrics and Finance (miscellaneous) (Q1)",
-  "core": false
+  "core": false,
+  "url": "https://onlinelibrary.wiley.com/journal/14680408"
  },
  {
   "id": "S162934775",
@@ -257,7 +282,8 @@
   "q": "Q2",
   "sjr": "0,588",
   "cats": "Business, Management and Accounting (miscellaneous) (Q2); Health Policy (Q2); Organizational Behavior and Human Resource Management (Q2)",
-  "core": false
+  "core": false,
+  "url": "https://www.emerald.com/insight/publication/issn/1477-7266"
  },
  {
   "id": "S160034077",
@@ -267,7 +293,8 @@
   "q": "Q1",
   "sjr": "0,873",
   "cats": "Leadership and Management (Q1); Health Policy (Q2); Strategy and Management (Q2)",
-  "core": false
+  "core": false,
+  "url": "https://journals.lww.com/hcmrjournal/pages/default.aspx"
  },
  {
   "id": "S166753014",
@@ -277,7 +304,8 @@
   "q": "Q2",
   "sjr": "0,553",
   "cats": "Health Policy (Q2)",
-  "core": false
+  "core": false,
+  "url": "https://journals.sagepub.com/home/hsm"
  },
  {
   "id": "S105625036",
@@ -287,7 +315,8 @@
   "q": "Q2",
   "sjr": "0,713",
   "cats": "Health Policy (Q2); Leadership and Management (Q2); Medicine (miscellaneous) (Q2); Strategy and Management (Q2)",
-  "core": false
+  "core": false,
+  "url": "https://journals.lww.com/jhmonline/Pages/default.aspx"
  },
  {
   "id": "S107551278",
@@ -297,7 +326,8 @@
   "q": "Q2",
   "sjr": "0,764",
   "cats": "Health Policy (Q2); Medicine (miscellaneous) (Q2)",
-  "core": false
+  "core": false,
+  "url": "https://onlinelibrary.wiley.com/journal/10991751"
  },
  {
   "id": "S2765002792",
@@ -307,7 +337,8 @@
   "q": "Q1",
   "sjr": "1,166",
   "cats": "Health Information Management (Q1); Health Policy (Q1); Health (social science) (Q1); Leadership and Management (Q1); Management, Monitoring, Policy and Law (Q1)",
-  "core": false
+  "core": false,
+  "url": "https://www.ijhpm.com/"
  },
  {
   "id": "S4210209709",
@@ -317,7 +348,8 @@
   "q": "Q1",
   "sjr": "1,440",
   "cats": "Health Policy (Q1)",
-  "core": false
+  "core": false,
+  "url": "https://www.sciencedirect.com/journal/health-policy"
  },
  {
   "id": "S155125020",
@@ -327,7 +359,8 @@
   "q": "Q1",
   "sjr": "1,334",
   "cats": "Health Policy (Q1)",
-  "core": false
+  "core": false,
+  "url": "https://academic.oup.com/heapol"
  },
  {
   "id": "S1650206",
@@ -337,7 +370,8 @@
   "q": "Q1",
   "sjr": "2,473",
   "cats": "Health Policy (Q1); Public Health, Environmental and Occupational Health (Q1)",
-  "core": false
+  "core": false,
+  "url": "https://onlinelibrary.wiley.com/journal/14680009"
  },
  {
   "id": "S192655146",
@@ -347,7 +381,8 @@
   "q": "Q1",
   "sjr": "1,323",
   "cats": "Health Policy (Q1)",
-  "core": false
+  "core": false,
+  "url": "https://read.dukeupress.edu/jhppl"
  },
  {
   "id": "S201710173",
@@ -357,7 +392,8 @@
   "q": "Q1",
   "sjr": "3,575",
   "cats": "E-learning (Q1); Law (Q1); Library and Information Sciences (Q1); Sociology and Political Science (Q1)",
-  "core": false
+  "core": false,
+  "url": "https://www.sciencedirect.com/journal/government-information-quarterly"
  },
  {
   "id": "S85921003",
@@ -367,7 +403,8 @@
   "q": "Q2",
   "sjr": "0,642",
   "cats": "Computer Science Applications (Q2); E-learning (Q2); Information Systems and Management (Q2); Public Administration (Q2)",
-  "core": true
+  "core": true,
+  "url": "https://www.emerald.com/insight/publication/issn/1750-6166"
  },
  {
   "id": "S4210232200",
@@ -377,7 +414,8 @@
   "q": "Q2",
   "sjr": "0,490",
   "cats": "Computer Networks and Communications (Q2); Computer Science Applications (Q2); Information Systems (Q2); Public Administration (Q2); Software (Q2)",
-  "core": true
+  "core": true,
+  "url": "https://dl.acm.org/journal/dgov"
  },
  {
   "id": "S119514724",
@@ -387,7 +425,8 @@
   "q": "Q1",
   "sjr": "1,363",
   "cats": "Management, Monitoring, Policy and Law (Q1); Public Administration (Q1); Sociology and Political Science (Q1)",
-  "core": true
+  "core": true,
+  "url": "https://onlinelibrary.wiley.com/journal/15410072"
  },
  {
   "id": "S76906069",
@@ -397,6 +436,51 @@
   "q": "Q1",
   "sjr": "0,906",
   "cats": "Public Administration (Q1); Management, Monitoring, Policy and Law (Q2)",
-  "core": true
+  "core": true,
+  "url": "https://www.cambridge.org/core/journals/journal-of-public-policy"
+ },
+ {
+  "id": "S168572994",
+  "name": "Nonprofit and Voluntary Sector Quarterly",
+  "group": "القطاع غير الربحي",
+  "publisher": "SAGE Publishing",
+  "q": "Q1",
+  "sjr": "1,285",
+  "cats": "Social Sciences (miscellaneous) (Q1)",
+  "core": false,
+  "url": "https://journals.sagepub.com/home/nvs"
+ },
+ {
+  "id": "S80347152",
+  "name": "VOLUNTAS International Journal of Voluntary and Nonprofit Organizations",
+  "group": "القطاع غير الربحي",
+  "publisher": "Cambridge University Press",
+  "q": "Q1",
+  "sjr": "0,939",
+  "cats": "Business and International Management (Q1); Geography, Planning and Development (Q1); Public Administration (Q1); Sociology and Political Science (Q1); Strategy and Management (Q1)",
+  "core": true,
+  "url": "https://link.springer.com/journal/11266"
+ },
+ {
+  "id": "S70709366",
+  "name": "Nonprofit Management and Leadership",
+  "group": "القطاع غير الربحي",
+  "publisher": "Wiley",
+  "q": "Q2",
+  "sjr": "0,890",
+  "cats": "Strategy and Management (Q2)",
+  "core": false,
+  "url": "https://onlinelibrary.wiley.com/journal/15427854"
+ },
+ {
+  "id": "S4210205114",
+  "name": "Nonprofit Policy Forum",
+  "group": "القطاع غير الربحي",
+  "publisher": "De Gruyter",
+  "q": "Q2",
+  "sjr": "0,426",
+  "cats": "Public Administration (Q2); Sociology and Political Science (Q2); Economics and Econometrics (Q3)",
+  "core": true,
+  "url": "https://www.degruyter.com/journal/key/npf/html"
  }
 ]

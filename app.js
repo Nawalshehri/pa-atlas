@@ -13,7 +13,7 @@ let semState = 'idle'; // idle | loading | ready | failed
 let current = [], shown = 0, lastQuery = '';
 
 // ---------------- load ----------------
-const V = '20261206a';
+const V = '20261206b';
 async function loadJSON(u){ const r = await fetch(u + '?v=' + V); if(!r.ok) throw new Error(u); return r.json(); }
 async function init(){
   [M, P] = await Promise.all([loadJSON('data/meta.json'), loadJSON('data/papers.json')]);
@@ -348,7 +348,7 @@ function buildJournals(){
   for (const g of M.groups){
     rows.push(`<tr class="grp"><td colspan="6">${esc(g)}</td></tr>`);
     M.journals.map((j,i)=>[j,i]).filter(([j]) => j.group === g).sort((a,b) => (b[0].sjr||0) - (a[0].sjr||0))
-      .forEach(([j,i]) => rows.push(`<tr data-j="${i}"><td class="name">${esc(j.name)}</td><td>${j.q ? `<span class="q ${j.q}">${j.q}</span>` : '—'}</td><td>${j.sjr ?? '—'}</td><td>${j.core ? '<span class="badge core">متخصصة</span>' : '<span class="badge adj">مجال مجاور</span>'}</td><td>${fmt(j.n)}</td><td class="hide-m" dir="ltr" style="text-align:right">${esc(j.publisher||'')}</td></tr>`));
+      .forEach(([j,i]) => rows.push(`<tr><td class="name">${j.url ? `<a href="${esc(j.url)}" target="_blank" rel="noopener" title="الموقع الرسمي للمجلة">${esc(j.name)} ↗</a>` : esc(j.name)}<br><button class="jpapers" data-j="${i}">عرض أوراقها في المكتبة</button></td><td>${j.q ? `<span class="q ${j.q}">${j.q}</span>` : '—'}</td><td>${j.sjr ?? '—'}</td><td>${j.core ? '<span class="badge core">متخصصة</span>' : '<span class="badge adj">مجال مجاور</span>'}</td><td>${fmt(j.n)}</td><td class="hide-m" dir="ltr" style="text-align:right">${esc(j.publisher||'')}</td></tr>`));
   }
   $('#jtable').innerHTML = `<table class="j"><thead><tr><th>المجلة</th><th>الربع</th><th>SJR</th><th>التخصص</th><th>الأوراق</th><th class="hide-m">الناشر</th></tr></thead><tbody>${rows.join('')}</tbody></table>`;
 }

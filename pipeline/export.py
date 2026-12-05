@@ -30,8 +30,8 @@ for k,p in enumerate(PH):
 jidx={j['id']:i for i,j in enumerate(J)}
 topics=[None]*len(tmap)
 for t,i in tmap.items():
-    mm=L==t; topics[i]=dict(ar=T[t][0],en=T[t][1],area=t2a[t],pin=1 if t==100 else 0,n=int(mm.sum()),cx=int(np.median(XYn[mm,0])),cy=int(np.median(XYn[mm,1])))
-ORDER=['نظرية الإدارة العامة وإصلاحها','التخطيط الاستراتيجي والأداء والمساءلة','البيروقراطية والسياسة والمساواة','القيادة والموارد البشرية والسلوك التنظيمي','الحوكمة التعاونية والشراكات والابتكار','الحكومة الرقمية والذكاء الاصطناعي','الشفافية ومكافحة الفساد','السياسات العامة وعملية صنعها','التنظيم والحوكمة متعددة المستويات','الحكم المحلي','المالية العامة والمحاسبة الحكومية','إدارة الأزمات وجائحة كورونا','إدارة المستشفيات والمنظمات الصحية','السياسة الصحية والتأمين الصحي','السياسات والتمويل الصحي في الدول النامية']
+    mm=L==t; topics[i]=dict(ar=T[t][0],en=T[t][1],area=t2a[t],pin=1 if t in (100,101) else 0,n=int(mm.sum()),cx=int(np.median(XYn[mm,0])),cy=int(np.median(XYn[mm,1])))
+ORDER=['نظرية الإدارة العامة وإصلاحها','التخطيط الاستراتيجي والأداء والمساءلة','البيروقراطية والسياسة والمساواة','القيادة والموارد البشرية والسلوك التنظيمي','الحوكمة التعاونية والشراكات والابتكار','القطاع غير الربحي','الحكومة الرقمية والذكاء الاصطناعي','الشفافية ومكافحة الفساد','السياسات العامة وعملية صنعها','التنظيم والحوكمة متعددة المستويات','الحكم المحلي','المالية العامة والمحاسبة الحكومية','إدارة الأزمات وجائحة كورونا','إدارة المستشفيات والمنظمات الصحية','السياسة الصحية والتأمين الصحي','السياسات والتمويل الصحي في الدول النامية']
 areas=[dict(ar=a[0],en=a[1],color=a[2],n=int(np.isin(L,a[3]).sum())) for a in A]
 au=lambda a:'' if not a else (', '.join(a[:3])+(' et al.' if len(a)>3 else ''))
 P=dict(id=[c['id'] for c in C],t=[c['t'] for c in C],y=[c['y'] for c in C],j=[jidx[c['j']] for c in C],au=[au(c['au']) for c in C],af=[c['au'] for c in C],
@@ -41,7 +41,7 @@ LIC={'cc-by':'CC BY','cc-by-nc':'CC BY-NC','cc-by-nc-nd':'CC BY-NC-ND','cc-by-nd
 ABS={i:[c['a'],LIC[c['lic']]] for i,c in enumerate(C) if c['a'] and c['lic'] in LIC}
 for j in J:
     j['n']=sum(1 for c in C if c['j']==j['id']); j['sjr']=float(str(j['sjr']).replace(',','.')) if j['sjr'] else None
-journals=[dict(name=j['name'].replace('The International','International'),group=j['group'],core=bool(j.get('core')),q=j['q'],sjr=j['sjr'],publisher=j['publisher'],n=j['n']) for j in J]
+journals=[dict(name=j['name'].replace('The International','International'),group=j['group'],core=bool(j.get('core')),url=j.get('url',''),q=j['q'],sjr=j['sjr'],publisher=j['publisher'],n=j['n']) for j in J]
 meta=dict(built=datetime.date.today().isoformat(),journals=journals,groups=list(dict.fromkeys(j['group'] for j in J)),areas=areas,topics=topics,
  years=[min(P['y']),max(P['y'])],areaOrder=[[a['ar'] for a in areas].index(w) for w in ORDER],phrases=PH,embScale=float(127/np.abs(E).max()),
  citeAs="AlShehri, N. (2026). Public Administration Research Atlas [Online research library]. https://nawalshehri.github.io/pa-atlas/")

@@ -2,7 +2,7 @@
 
 **الموقع:** https://nawalshehri.github.io/pa-atlas/
 
-مكتبة بحثية متخصصة في الإدارة العامة وفروعها: الموارد البشرية العامة، والمالية العامة، والإدارة الصحية، والحكومة الرقمية، والسياسات العامة. تضم أكثر من 22 ألف ورقة محكّمة منشورة في 40 مجلة رائدة (2016–2026)، ويمكن البحث فيها بالعربية أو الإنجليزية.
+مكتبة بحثية متخصصة في الإدارة العامة وفروعها: الموارد البشرية العامة، والمالية العامة، والإدارة الصحية، والحكومة الرقمية، والسياسات العامة، والقطاع غير الربحي. تضم أكثر من 24 ألف ورقة محكّمة منشورة في 44 مجلة رائدة (2016–2026)، ويمكن البحث فيها بالعربية أو الإنجليزية.
 
 ## ما الذي يميزها؟
 
@@ -40,4 +40,4 @@ AlShehri, N. (2026). *Public Administration Research Atlas* [Online research lib
 
 ---
 
-**English:** A specialized research library for public administration: 22,000 peer-reviewed articles from 40 leading journals (2016–2026), with cross-lingual (Arabic/English) semantic search, SJR quartiles, a topic hierarchy and an interactive map. Built on OpenAlex data and SCImago rankings; runs entirely in the browser on GitHub Pages.
+**English:** A specialized research library for public administration: 24,500 peer-reviewed articles from 44 leading journals (2016–2026), with cross-lingual (Arabic/English) semantic search, SJR quartiles, a topic hierarchy and an interactive map. Built on OpenAlex data and SCImago rankings; runs entirely in the browser on GitHub Pages.

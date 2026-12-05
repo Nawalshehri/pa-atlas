@@ -81,7 +81,8 @@ table.j th,table.j td{padding:8px 10px;border-bottom:1px solid var(--line);text-
 table.j th{background:#f3f2ee;font-weight:600}
 table.j td.name{direction:ltr;text-align:left}
 table.j tr.grp td{background:var(--accent2);color:var(--accent);font-weight:700}
-table.j tr:not(.grp){cursor:pointer}table.j tr:not(.grp):hover td{background:#fafaf7}
+table.j td.name a{color:var(--ink);text-decoration:none;font-weight:600}table.j td.name a:hover{color:var(--accent);text-decoration:underline}
+.jpapers{border:0;background:none;padding:0;margin-top:2px;font:inherit;font-size:.78rem;color:var(--accent);cursor:pointer}.jpapers:hover{text-decoration:underline}
 .about{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:8px 22px 18px}
 .about h2{font-size:1.15rem}.about h3{font-size:1rem;margin-bottom:4px}
 .cite{direction:ltr;text-align:left;background:#f3f2ee;padding:8px 12px;border-radius:8px;font-size:.85rem}
