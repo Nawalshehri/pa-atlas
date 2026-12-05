@@ -49,8 +49,8 @@ async function ensureModel(){
 }
 function renderSem(p){
   const el = $('#semStatus');
-  if (semState === 'loading') el.innerHTML = `جارٍ تجهيز البحث الذكي بالمعنى (مرة واحدة فقط)… <span class="bar"><i style="width:${Math.round(p||0)}%"></i></span> — النتائج الحالية بالكلمات المفتاحية`;
-  else if (semState === 'ready') el.textContent = '✓ البحث بالمعنى يعمل — اكتب بالعربي أو الإنجليزي';
+  if (semState === 'loading') el.innerHTML = `جارٍ تجهيز البحث بالمعنى (مرة واحدة فقط)… <span class="bar"><i style="width:${Math.round(p||0)}%"></i></span> — النتائج الحالية بالكلمات المفتاحية`;
+  else if (semState === 'ready') el.textContent = '✓ البحث بالكلمات المفتاحية وبالمعنى يعمل — اكتب بالعربي أو الإنجليزي';
   else if (semState === 'failed') el.textContent = 'تعذّر تحميل البحث بالمعنى في متصفحك، والنتائج بالكلمات المفتاحية الإنجليزية فقط.';
   else el.textContent = '';
 }
@@ -221,7 +221,7 @@ function rerun(){
   current.filtered = ids; shown = 0;
   $('#results').innerHTML = '';
   $('#resInfo').textContent = ids.length
-    ? (semState === 'ready' ? `أقرب ${fmt(ids.length)} ورقة لموضوعك` : `${fmt(ids.length)} ورقة تحتوي كلمات البحث`)
+    ? (semState === 'ready' ? `${fmt(ids.length)} ورقة مرتبطة بموضوعك (بالكلمات المفتاحية والمعنى)` : `${fmt(ids.length)} ورقة تحتوي كلمات البحث`)
     + (current.phrases && current.phrases.length ? ` — الأوراق التي تتناول «${current.phrases.join('»، «')}» تحديداً تظهر أولاً` : '')
     : (semState === 'loading' ? 'لا نتائج بالكلمات المفتاحية بعد — انتظر اكتمال تجهيز البحث بالمعنى، وستظهر النتائج تلقائياً.' : 'لا توجد نتائج مطابقة للفلاتر المختارة.');
   showMore();
