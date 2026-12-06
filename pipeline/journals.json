@@ -493,6 +493,18 @@
   "cats": null,
   "core": true,
   "arabic": true,
-  "url": "https://www.ipa.edu.sa/"
+  "url": "https://www.ipa.edu.sa/ar/publications/#/ipa-magazine"
+ },
+ {
+  "id": "S5406959302",
+  "name": "مجلة جامعة الملك سعود – العلوم الإدارية",
+  "group": "الإدارة العامة",
+  "publisher": "كلية إدارة الأعمال، جامعة الملك سعود",
+  "q": null,
+  "sjr": null,
+  "cats": null,
+  "core": true,
+  "arabic": true,
+  "url": "https://japksu.com/index.php/cba/about"
  }
 ]
