@@ -65,6 +65,9 @@ journals=[dict(name=j['name'].replace('The International','International'),group
 meta=dict(built=datetime.date.today().isoformat(),journals=journals,groups=list(dict.fromkeys(j['group'] for j in J)),areas=areas,topics=topics,
  years=[min(P['y']),max(P['y'])],areaOrder=[[a['ar'] for a in areas].index(w) for w in ORDER],phrases=PH,embScale=float(127/np.abs(E).max()),
  citeAs="AlShehri, N. (2026). Public Administration Research Atlas [Online research library]. https://nawalshehri.github.io/pa-atlas/")
+from vars import V as VARS
+PHI={p:i for i,p in enumerate(PH)}
+meta['vars']=[[ar,ens[0],[PHI[x] for x in ens if x in PHI]] for ar,ens in VARS if any(x in PHI for x in ens)]
 D='site/data/'
 json.dump(meta,open(D+'meta.json','w'),ensure_ascii=False,separators=(',',':'))
 json.dump(P,open(D+'papers.json','w'),ensure_ascii=False,separators=(',',':'))

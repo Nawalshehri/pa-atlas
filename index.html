@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
-<link rel="stylesheet" href="style.css?v=20261206j">
+<link rel="stylesheet" href="style.css?v=20261206n">
 </head>
 <body>
 <header class="top">
@@ -24,7 +24,6 @@
     <button class="tab active" data-view="search" role="tab">البحث</button>
     <button class="tab" data-view="topics" role="tab">الموضوعات</button>
     <button class="tab" data-view="trends" role="tab">الاتجاهات</button>
-    <button class="tab" data-view="rel" role="tab">العلاقات</button>
     <button class="tab" data-view="saudi" role="tab">الإدارة العامة السعودية</button>
     <button class="tab" data-view="map" role="tab">الخريطة</button>
     <button class="tab" data-view="journals" role="tab">المجلات</button>
@@ -94,13 +93,6 @@
     <button type="submit">اعرض الاتجاه</button>
   </form>
   <div id="trendOut"></div>
-</section>
-
-<!-- RELATIONS -->
-<section id="view-rel" class="view">
-  <p class="lead">كل مربع مجال بحثي، وكل دائرة داخله موضوع، وحجمها بعدد دراساته. اضغط أي موضوع فتظهر خطوط تصله بأقرب الموضوعات إليه في المعنى، حتى لو كانت في مجالات أخرى، مثل ارتباط القيادة بالابتكار والدافعية والأداء.</p>
-  <div class="relwrap"><svg id="relSvg" role="img" aria-label="خريطة العلاقات بين الموضوعات"></svg></div>
-  <div id="relInfo" class="relinfo"></div>
 </section>
 
 <!-- SAUDI -->
@@ -187,6 +179,6 @@
 <div id="modal" class="modal" hidden><div class="modal-card"><button class="x" id="modalX" aria-label="إغلاق">×</button><div id="modalBody"></div></div></div>
 
 <footer>أطلس أبحاث الإدارة العامة · البيانات من OpenAlex · التصنيف من SCImago<br><a href="#feedback" data-fb="1">ملاحظاتكم ومقترحاتكم محلّ ترحيب</a></footer>
-<script type="module" src="app.js?v=20261206j"></script>
+<script type="module" src="app.js?v=20261206n"></script>
 </body>
 </html>

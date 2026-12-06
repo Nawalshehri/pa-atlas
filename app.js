@@ -13,7 +13,7 @@ let semState = 'idle'; // idle | loading | ready | failed
 let current = [], shown = 0, lastQuery = '';
 
 // ---------------- load ----------------
-const V = '20261206j';
+const V = '20261206n';
 async function loadJSON(u){ const r = await fetch(u + '?v=' + V); if(!r.ok) throw new Error(u); return r.json(); }
 async function init(){
   [M, P] = await Promise.all([loadJSON('data/meta.json'), loadJSON('data/papers.json')]);
@@ -112,7 +112,7 @@ function queryPhrases(text){
   const cand = [];
   for (const n of [3,2,1]) for (let i = 0; i + n <= w.length; i++){
     const k = PHI.get(w.slice(i, i+n).join(' '));
-    if (k != null && (n === 1 || df[k] >= 3)) cand.push({i, n, k, s: (n > 1 ? 1e6 * n : 0) + df[k]});
+    if (k != null && (n === 1 || df[k] >= 3)) cand.push({i, n, k, s: (n > 1 ? 1e6 * n : 0) - df[k]});
   }
   cand.sort((x,y) => y.s - x.s);
   const used = new Array(w.length).fill(false); const hits = []; const list = [];
@@ -216,6 +216,8 @@ async function runSearch(q, silent){
   if (semState === 'ready') ids = ids.slice(0, 600); // semantic: keep the closest 600
   current = {ids, score};
   current.phrases = pq.list;
+  current.phraseIds = pq.hits.map(h => h[0]);
+  current.qEn = (en || lastQuery);
   current.pb = pb;
   // topics
   const cnt = new Map(); for (const i of ids.slice(0, 60)) cnt.set(P.tp[i], (cnt.get(P.tp[i])||0) + 1);
@@ -376,7 +378,8 @@ let YT = null;
 function yearTotals(){ if (YT) return YT; YT = {}; for (let i = 0; i < N; i++) YT[P.y[i]] = (YT[P.y[i]]||0) + 1; return YT; }
 function trendSet(ids){
   // the papers that really address the query: exact-term matches if any, else the closest 300
-  if (current.pb){ const s = ids.filter(i => current.pb[i] > 0); if (s.length >= 15) return s; }
+  if (current.pb){ let mx = 0; for (const i of ids) if (current.pb[i] > mx) mx = current.pb[i];
+    if (mx > 0){ const s = ids.filter(i => current.pb[i] >= mx * 0.6); if (s.length >= 5) return s; } }
   return ids.slice(0, 300);
 }
 function years(){ const y = []; for (let k = M.years[0]; k <= M.years[1]; k++) y.push(k); return y; }
@@ -412,7 +415,42 @@ function topAuthors(set, k=8){
   for (const i of set) for (const a of (P.af[i]||[])){ const o = m.get(a) || {n:0, c:0}; o.n++; o.c += P.c[i]; m.set(a, o); }
   return [...m.entries()].filter(([,o]) => o.n >= 2).sort((x,y) => y[1].n - x[1].n || y[1].c - x[1].c).slice(0, k);
 }
+// concepts studied together with the query, from the terms each paper uses
+const CGEN = new Set(['public sector','public administration','public management','public organizations','public organization','public service','public services','case study','literature review','systematic review','united states','new public','sector organizations','local government','government agencies','empirical evidence','mixed methods','panel data','survey data','policy implications','theoretical framework','research agenda','higher education','developing countries','european union','covid-19 pandemic','china','health care','public policy']);
+let ENAR = null;
+function enToAr(){
+  if (ENAR) return ENAR; ENAR = new Map();
+  if (GL) for (const [k,v] of GL) for (const seg of [v, ...v.split(/\s+(?=[a-z])/)]) if (!ENAR.has(v)) ENAR.set(v, k);
+  return ENAR;
+}
+let VDF = null;
+function varSets(){ // papers per research variable
+  if (VDF) return VDF; VDF = M.vars.map(v => { const ids = new Set(v[2]); const s = []; for (let i = 0; i < N; i++) if (P.ph[i].some(k => ids.has(k))) s.push(i); return s; }); return VDF;
+}
+function coConcepts(tset){
+  if (tset.length < 5 || !M.vars) return [];
+  const vs = varSets(), inSet = new Set(tset), q = new Set(current.phraseIds || []);
+  const qwords = new Set((current.qEn || '').toLowerCase().match(/[a-z0-9-]+/g) || []);
+  const out = [];
+  M.vars.forEach((v, n) => {
+    if (v[2].some(k => q.has(k))) return;
+    if (v[1].split(' ').every(w => qwords.has(w))) return;
+    let c = 0; for (const i of vs[n]) if (inSet.has(i)) c++;
+    if (c < (tset.length < 30 ? 2 : 3)) return;
+    const lift = c / (vs[n].length / N * tset.length); if (lift < 1.5) return;
+    out.push({n, c, lift});
+  });
+  return out.sort((x,y) => y.c - x.c).slice(0, 10);
+}
+function showCombo(n){
+  const vs = new Set(varSets()[n]); const set = (current.tset || []).filter(i => vs.has(i));
+  set.sort((a,b) => P.c[b] - P.c[a]);
+  openModal(`<h2>دراسات جمعت موضوعك مع «${esc(M.vars[n][0])}» <span class="muted" dir="ltr">${esc(M.vars[n][1])}</span> — ${fmt(set.length)} دراسة</h2><div class="results">${set.slice(0,40).map(card).join('')}</div>`);
+}
+document.addEventListener('click', e => { const b = e.target.closest('[data-co]'); if (b) showCombo(+b.dataset.co); });
+
 function renderInsights(tset, ids, ti){
+  current.tset = tset;
   const box = $('#insights');
   if (!ids.length){ box.innerHTML = ''; return; }
   const {raw} = shareByYear(tset);
@@ -424,6 +462,7 @@ function renderInsights(tset, ids, ti){
       <div class="incard"><h4>الاتجاه البحثي عبر السنوات</h4>${trendSVG([{name:'عدد الدراسات', color:'#0f5f5a', vals:raw}], {h:150})}
         <p class="muted">${note ? '<b>' + note + '.</b> ' : ''}محسوب على ${fmt(tset.length)} دراسة تتناول الموضوع مباشرة. سنة ${M.years[1]} لم تكتمل بعد.</p></div>
       <div class="incard"><h4>أبرز الباحثين</h4>${auth.length ? `<ol class="authors">${auth.map(([n,o]) => `<li><button data-author="${esc(n)}" dir="ltr">${esc(n)}</button><span>${fmt(o.n)} دراسات · ${fmt(o.c)} استشهاداً</span></li>`).join('')}</ol><p class="muted">الأكثر نشراً في هذه النتائج داخل مجلات المكتبة. الأسماء كما ترد في قاعدة البيانات، وقد يتكرر الباحث بصيغتين.</p>` : '<p class="muted">لا يوجد باحث له أكثر من دراسة في هذه النتائج.</p>'}</div>
+      ${(() => { const co = coConcepts(tset); return co.length ? `<div class="incard"><h4>المتغيرات المدروسة مع موضوعك</h4><ol class="authors">${co.map(o => `<li><button data-co="${o.n}">${esc(M.vars[o.n][0])}</button> <span class="arl" dir="ltr">${esc(M.vars[o.n][1])}</span><span>${fmt(o.c)} دراسة</span></li>`).join('')}</ol><p class="muted">المفاهيم التي تكررت مع موضوعك في الدراسات نفسها أكثر من المعتاد. اضغط أي مفهوم لعرض الدراسات التي جمعتهما، فالعلاقات النادرة قد تشير إلى فجوة بحثية.</p></div>` : ''; })()}
       ${rel.length ? `<div class="incard"><h4>موضوعات مرتبطة</h4><div class="chips">${rel.map(([j]) => `<button class="chip" data-topic="${j}">${esc(M.topics[j].ar)}</button>`).join('')}</div></div>` : ''}
     </div></details>`;
 }
@@ -462,51 +501,6 @@ function runTrends(){
     <p class="muted">النسبة = دراسات المصطلح في السنة ÷ كل دراسات المكتبة في السنة نفسها. سنة ${M.years[1]} لم تكتمل بعد.</p></div>`;
 }
 $('#trendForm').addEventListener('submit', e => { e.preventDefault(); runTrends(); });
-
-// ---------------- relations tab ----------------
-let relInit = false;
-function initRel(){
-  if (relInit) return; relInit = true;
-  const svg = $('#relSvg'); const order = M.areaOrder || M.areas.map((a,i) => i);
-  const cols = innerWidth < 700 ? 2 : 4, PW = 250, PH = 190, GAP = 0, W = cols * PW, rows = Math.ceil(order.length / cols), H = rows * PH;
-  svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.style.direction = 'ltr';
-  const pos = [];
-  let g = '';
-  order.forEach((ai, k) => {
-    const col = k % cols, row = Math.floor(k / cols), x0 = W - (col+1) * PW, y0 = row * PH; // RTL: first area at the right
-    const a = M.areas[ai];
-    g += `<rect x="${x0+6}" y="${y0+6}" width="${PW-12}" height="${PH-12}" rx="12" class="panel"/>`;
-    g += `<text x="${x0+PW-18}" y="${y0+28}" class="ptitle" text-anchor="end">${esc(a.ar)}</text>`;
-    const ts = M.topics.map((t,i) => [t,i]).filter(([t]) => t.area === ai).sort((x,y) => y[0].n - x[0].n);
-    const per = Math.ceil(Math.sqrt(ts.length * 1.8)), cw = (PW-40) / per, rh = Math.min(42, (PH-60) / Math.ceil(ts.length / per));
-    ts.forEach(([t,i], m) => { const c = m % per, r = Math.floor(m / per);
-      pos[i] = [x0 + PW - 28 - c*cw - cw/2 + 8, y0 + 58 + r*rh];
-      const rad = 4 + Math.sqrt(t.n) * 0.33;
-      g += `<g class="node" data-node="${i}" tabindex="0"><circle cx="${pos[i][0]}" cy="${pos[i][1]}" r="${Math.min(rad, 15)}" fill="${a.color}"/><title>${esc(t.ar)} (${t.n})</title></g>`; });
-  });
-  g += '<g id="relLines"></g><g id="relLabels"></g>';
-  svg.innerHTML = g;
-  const pick = i => {
-    const rel = (M.topics[i].rel || []).slice(0, 6).map(r => r[0]);
-    $('#relLines').innerHTML = rel.map(j => `<line x1="${pos[i][0]}" y1="${pos[i][1]}" x2="${pos[j][0]}" y2="${pos[j][1]}" class="edge on"/>`).join('');
-    const boxes = []; let lab = '';
-    [i].forEach((j,k) => { const w = M.topics[j].ar.length * 6.2, x = Math.max(w/2 + 4, Math.min(W - w/2 - 4, pos[j][0]));
-      let y = pos[j][1] - 18;
-      for (let tries = 0; tries < 6 && boxes.some(b => Math.abs(b[0]-x) < (b[2]+w)/2 && Math.abs(b[1]-y) < 14); tries++) y += tries % 2 ? -32 - tries*6 : 34 + tries*6;
-      boxes.push([x, y, w]);
-      lab += `<text x="${x}" y="${y}" class="nlabel ${k ? '' : 'main'}" text-anchor="middle">${esc(M.topics[j].ar)}</text>`; });
-    $('#relLabels').innerHTML = lab;
-    svg.querySelectorAll('.node').forEach(n => n.classList.toggle('dim', +n.dataset.node !== i && !rel.includes(+n.dataset.node)));
-    const t = M.topics[i];
-    $('#relInfo').innerHTML = `<div class="incard"><h4>${esc(t.ar)} <span class="muted" dir="ltr">${esc(t.en)}</span></h4>
-      <p class="muted">${esc(M.areas[t.area].ar)} · ${fmt(t.n)} دراسة</p><p>أقرب الموضوعات إليه في المعنى:</p>
-      <div class="chips">${rel.map(j => `<button class="chip" data-topic="${j}">${esc(M.topics[j].ar)}</button>`).join('')}</div>
-      <p><button class="fbbtn" data-topic="${i}">عرض دراسات هذا الموضوع</button></p></div>`;
-  };
-  svg.addEventListener('click', e => { const n = e.target.closest('[data-node]'); if (n) pick(+n.dataset.node); });
-  svg.addEventListener('keydown', e => { const n = e.target.closest('[data-node]'); if (n && (e.key === 'Enter' || e.key === ' ')){ e.preventDefault(); pick(+n.dataset.node); } });
-  const start = M.topics.findIndex(t => t.ar.startsWith('القيادة في القطاع العام')); pick(start >= 0 ? start : 0);
-}
 
 // ---------------- Saudi tab ----------------
 const SECN = {health:'الصحة',digital:'التحول الرقمي والتقنية',hr:'الموارد البشرية والعمل',finance:'المالية والاقتصاد',edu:'التعليم والجامعات',local:'البلديات والمدن',env:'الطاقة والبيئة والاستدامة',women:'المرأة والنوع الاجتماعي'};
@@ -673,7 +667,6 @@ function go(v){
   document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.dataset.view === v));
   document.querySelectorAll('.view').forEach(s => s.classList.toggle('active', s.id === 'view-' + v));
   if (v === 'map') initMap();
-  if (v === 'rel') initRel();
   if (v === 'saudi') renderSaudi();
 }
 document.querySelectorAll('.tab').forEach(t => t.addEventListener('click', () => go(t.dataset.view)));
