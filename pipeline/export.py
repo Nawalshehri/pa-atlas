@@ -9,6 +9,8 @@ t2a={t:ai for ai,a in enumerate(A) for t in a[3]}
 m=np.isin(L,keepT); idx=np.where(m)[0]
 JUNK=re.compile(r'^(من الإصدارات الجديدة|كلمة العدد|افتتاحية العدد|محتويات العدد)|عرض كتاب|\\(عرض كتاب\\)')
 idx=[i for i in idx if not JUNK.search(C[i]['t'])]
+EXC=set(json.load(open('build/exclude_ids.json')))
+idx=[i for i in idx if C[i]['id'] not in EXC]
 C=[C[i] for i in idx]; E=E[idx]; L=L[idx]; XY=XY[idx]; N=len(C)
 lo=np.percentile(XY,0.05,0); hi=np.percentile(XY,99.95,0); XY=np.clip(XY,lo,hi)
 span=(hi-lo).max(); XYn=(XY-lo)/span*10000+(10000-(hi-lo)/span*10000)/2
