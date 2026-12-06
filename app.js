@@ -15,7 +15,7 @@ window.__atlasSem = () => semState; // test hook (read-only)
 let current = [], shown = 0, lastQuery = '', lastRaw = '';
 
 // ---------------- load ----------------
-const V = '20261207a';
+const V = '20261207b';
 async function loadJSON(u){ const r = await fetch(u + '?v=' + V); if(!r.ok) throw new Error(u); return r.json(); }
 async function init(){
   [M, P] = await Promise.all([loadJSON('data/meta.json'), loadJSON('data/papers.json')]);
@@ -791,7 +791,15 @@ $('#feedback').addEventListener('submit', async e => {
 });
 
 // ---------------- routing ----------------
+document.addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (b){ go(b.dataset.go); window.scrollTo({top:0}); } });
+function fillMethod(){
+  const set = (c, v) => document.querySelectorAll(c).forEach(e => e.textContent = v);
+  set('.m-years', `${M.years[0]}–${M.years[1]}`); set('.m-journals', fmt(M.journals.length)); set('.m-n', fmt(N));
+  set('.m-topics', fmt(M.topics.length)); set('.m-areas', fmt(M.areas.length));
+  set('.m-built', `آخر تحديث للبيانات: ${M.built}.`); set('.mstat', `آخر تحديث للبيانات: ${M.built}.`);
+}
 function go(v){
+  if (v === 'method') fillMethod();
   document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.dataset.view === v));
   document.querySelectorAll('.view').forEach(s => s.classList.toggle('active', s.id === 'view-' + v));
   if (v === 'map') initMap();
