@@ -13,7 +13,7 @@ let semState = 'idle'; // idle | loading | ready | failed
 let current = [], shown = 0, lastQuery = '';
 
 // ---------------- load ----------------
-const V = '20261206n';
+const V = '20261206o';
 async function loadJSON(u){ const r = await fetch(u + '?v=' + V); if(!r.ok) throw new Error(u); return r.json(); }
 async function init(){
   [M, P] = await Promise.all([loadJSON('data/meta.json'), loadJSON('data/papers.json')]);
@@ -506,8 +506,7 @@ $('#trendForm').addEventListener('submit', e => { e.preventDefault(); runTrends(
 const SECN = {health:'الصحة',digital:'التحول الرقمي والتقنية',hr:'الموارد البشرية والعمل',finance:'المالية والاقتصاد',edu:'التعليم والجامعات',local:'البلديات والمدن',env:'الطاقة والبيئة والاستدامة',women:'المرأة والنوع الاجتماعي'};
 let saFilter = null;
 function renderSaudi(){
-  const mode = +document.querySelector('input[name="saMode"]:checked').value;
-  const all = []; for (let i = 0; i < N; i++) if (P.sa[i] && (mode === 3 || P.sa[i] === 1)) all.push(i);
+  const all = []; for (let i = 0; i < N; i++) if (P.sa[i] === 1) all.push(i);
   const sec = {}, ar = {};
   for (const i of all){ for (const s of P.sec[i]) sec[s] = (sec[s]||0) + 1; const a = M.topics[P.tp[i]].area; ar[a] = (ar[a]||0) + 1; }
   let ids = all;
@@ -521,7 +520,6 @@ function renderSaudi(){
     <p class="muted">الحصر آلي: دراسة تذكر المملكة أو مدنها أو رؤية 2030 في عنوانها أو ملخصها أو كلماتها المفتاحية. التصنيف بحسب القطاع بالكلمات، وقد تقع الدراسة في أكثر من قطاع.</p></div>`;
   $('#saResults').innerHTML = ids.map(card).join('');
 }
-document.addEventListener('change', e => { if (e.target.name === 'saMode'){ saFilter = null; renderSaudi(); } });
 document.addEventListener('click', e => { const b = e.target.closest('[data-sa]'); if (!b) return; saFilter = b.dataset.sa ? b.dataset.sa.split(':') : null; renderSaudi(); });
 
 // ---------------- examples ----------------
