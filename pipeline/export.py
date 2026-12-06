@@ -46,9 +46,9 @@ P=dict(id=[c['id'] for c in C],t=[c['t'] for c in C],y=[c['y'] for c in C],j=[ji
 B=json.load(open('build/biblio.json'))
 bib=[B.get(c['id'],['','','','',[]]) for c in C]
 P['bib']=[[b[0],b[1],b[2],b[3]] for b in bib]
-SA=re.compile(r"\bsaudi|\bksa\b|riyadh|jeddah|jiddah|makkah|mecca|medina|madinah|dammam|vision 2030|kingdom of saudi",re.I)
+SA=re.compile(r"\bsaudi|\bksa\b|riyadh|jeddah|jiddah|makkah|mecca|medina|madinah|dammam|vision 2030|kingdom of saudi|السعودي|المملكة العربية السعودية|بالمملكة|في المملكة|الرياض|جدة|مكة|المدينة المنورة|الدمام|رؤية 2030|رؤية المملكة",re.I)
 P['sa']=[1 if SA.search(c['t']+' '+c['a']+' '+' '.join(c['kw'])) else (2 if 'SA' in b[4] else 0) for c,b in zip(C,bib)]
-SECT=[('health', 'health|hospital|patient|physician|nurs|medical|clinic'), ('digital', 'digital|e-government|electronic government|e-services|artificial intelligence|\\bai\\b|cyber|open data|smart (city|cities|government)|information system|technology adoption'), ('hr', 'employee|workforce|human resource|\\bhrm\\b|turnover|career|recruit|job satisfaction|staff|civil servant'), ('finance', 'fiscal|budget|financ|public spending|government spending|tax|oil revenue|econom'), ('edu', 'universit|higher education|school|student|teacher'), ('local', 'municipal|local government|cities|urban'), ('env', 'energy|environment|sustainab|climate|water'), ('women', 'women|gender|female')]
+SECT=[('health', 'health|hospital|patient|physician|nurs|medical|clinic|(?<![\u0600-ۿ])(الصح|صحي|صحة|المستشف|مستشف|الطبي|طبي|الطبية|طبية)'), ('digital', 'digital|e-government|electronic government|e-services|artificial intelligence|\\bai\\b|cyber|open data|smart (city|cities|government)|information system|technology adoption|(?<![\u0600-ۿ])(الرقمي|رقمي|الالكتروني|الإلكتروني|إلكتروني|الكتروني|الذكاء الاصطناعي|التقني|تقني|السيبراني|البيانات|الحكومة الذكية)'), ('hr', 'employee|workforce|human resource|\\bhrm\\b|turnover|career|recruit|job satisfaction|staff|civil servant|(?<![\u0600-ۿ])(الموظف|موظف|الموارد البشرية|العاملين|الوظيف|وظيف|التدريب|المواهب|الخدمة المدنية)'), ('finance', 'fiscal|budget|financ|public spending|government spending|tax|oil revenue|econom|(?<![\u0600-ۿ])(المالي|مالي|الموازن|موازن|الإنفاق|الانفاق|الضريب|ضريب|الاقتصاد|اقتصاد|المحاسب|محاسب|الاستثمار)'), ('edu', 'universit|higher education|school|student|teacher|(?<![\u0600-ۿ])(الجامع|جامع|التعليم|المدارس|الطلاب|المعلم)'), ('local', 'municipal|local government|cities|urban|(?<![\u0600-ۿ])(البلدي|بلدي|البلديات|المدن|الحضري|المحلي|محلي)'), ('env', 'energy|environment|sustainab|climate|water|(?<![\u0600-ۿ])(الطاقة|طاقة|البيئ|بيئ|الاستدامة|المناخ|المياه)'), ('women', 'women|gender|female|(?<![\u0600-ۿ])(المرأة|المراة|النساء|الجندر|النوع الاجتماعي)')]
 P['sec']=[[k for k,p in SECT if re.search(p,c['t']+' '+c['a']+' '+' '.join(c['kw']),re.I)] if s else [] for c,s in zip(C,P['sa'])]
 # topic relations: centroid similarity
 cent=np.zeros((len(tmap),E.shape[1]))
@@ -61,7 +61,7 @@ LIC={'cc-by':'CC BY','cc-by-nc':'CC BY-NC','cc-by-nc-nd':'CC BY-NC-ND','cc-by-nd
 ABS={i:[c['a'],LIC[c['lic']]] for i,c in enumerate(C) if c['a'] and c['lic'] in LIC}
 for j in J:
     j['n']=sum(1 for c in C if c['j']==j['id']); j['sjr']=float(str(j['sjr']).replace(',','.')) if j['sjr'] else None
-journals=[dict(name=j['name'].replace('The International','International'),group=j['group'],core=bool(j.get('core')),url=j.get('url',''),q=j['q'],sjr=j['sjr'],publisher=j['publisher'],n=j['n']) for j in J]
+journals=[dict(name=j['name'].replace('The International','International'),group=j['group'],core=bool(j.get('core')),arabic=bool(j.get('arabic')),url=j.get('url',''),q=j['q'],sjr=j['sjr'],publisher=j['publisher'],n=j['n']) for j in J]
 meta=dict(built=datetime.date.today().isoformat(),journals=journals,groups=list(dict.fromkeys(j['group'] for j in J)),areas=areas,topics=topics,
  years=[min(P['y']),max(P['y'])],areaOrder=[[a['ar'] for a in areas].index(w) for w in ORDER],phrases=PH,embScale=float(127/np.abs(E).max()),
  citeAs="AlShehri, N. (2026). Public Administration Research Atlas [Online research library]. https://nawalshehri.github.io/pa-atlas/")

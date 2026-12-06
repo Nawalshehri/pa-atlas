@@ -13,7 +13,7 @@ let semState = 'idle'; // idle | loading | ready | failed
 let current = [], shown = 0, lastQuery = '';
 
 // ---------------- load ----------------
-const V = '20261206o';
+const V = '20261206q';
 async function loadJSON(u){ const r = await fetch(u + '?v=' + V); if(!r.ok) throw new Error(u); return r.json(); }
 async function init(){
   [M, P] = await Promise.all([loadJSON('data/meta.json'), loadJSON('data/papers.json')]);
@@ -80,12 +80,12 @@ function passes(i){
 
 // ---------------- search ----------------
 const STOP = new Set('the of and in a an to for on with by from at as is are be or its their into how what does do public'.split(' '));
-function tokens(s){ return s.toLowerCase().replace(/[^\p{L}\p{N}\s-]/gu,' ').split(/\s+/).filter(w => w.length > 2 && !STOP.has(w)); }
+function tokens(s){ return normAr(s.toLowerCase()).replace(/[^\p{L}\p{N}\s-]/gu,' ').split(/\s+/).filter(w => w.length > 2 && !STOP.has(w)); }
 let KW = null;
 function keywordIndex(){
   if (KW) return KW;
   KW = new Array(N);
-  for (let i = 0; i < N; i++) KW[i] = (P.t[i] + ' ' + (P.kw[i]||'')).toLowerCase();
+  for (let i = 0; i < N; i++) KW[i] = normAr((P.t[i] + ' ' + (P.kw[i]||'')).toLowerCase());
   return KW;
 }
 function keywordScores(q){
@@ -258,10 +258,10 @@ function card(i){
     ? `<div class="abs" id="abs${i}">${esc(a[0])}<span class="lic">الملخص منشور بترخيص ${esc(a[1])}</span></div>`
     : '';
   return `<article class="paper">
-    <h3><a href="${url}" target="_blank" rel="noopener">${esc(P.t[i])}</a></h3>
-    <div class="meta">${esc(P.au[i])}${P.au[i] ? ' · ' : ''}<i>${esc(jn.name)}</i> · ${P.y[i]}</div>
+    <h3 dir="auto"><a href="${url}" target="_blank" rel="noopener">${esc(P.t[i])}</a></h3>
+    <div class="meta" dir="auto">${esc(P.au[i])}${P.au[i] ? ' · ' : ''}<i>${esc(jn.name)}</i> · ${P.y[i]}</div>
     <div class="badges">
-      ${jn.q ? `<span class="q ${jn.q}" title="تصنيف المجلة في SCImago">${jn.q}</span>` : ''}
+      ${jn.q ? `<span class="q ${jn.q}" title="تصنيف المجلة في SCImago">${jn.q}</span>` : ''}${jn.arabic ? '<span class="badge ar">مجلة عربية محكّمة</span>' : ''}
       <span class="badge">${esc(jn.group)}</span>
       ${jn.core ? '' : '<span class="badge adj" title="مجلة من حقل مجاور للإدارة العامة">مجال مجاور</span>'}
       <span class="badge">استشهادات: ${fmt(P.c[i])}</span>
@@ -546,7 +546,7 @@ function buildJournals(){
   for (const g of M.groups){
     rows.push(`<tr class="grp"><td colspan="6">${esc(g)}</td></tr>`);
     M.journals.map((j,i)=>[j,i]).filter(([j]) => j.group === g).sort((a,b) => (b[0].sjr||0) - (a[0].sjr||0))
-      .forEach(([j,i]) => rows.push(`<tr><td class="name">${j.url ? `<a href="${esc(j.url)}" target="_blank" rel="noopener" title="الموقع الرسمي للمجلة">${esc(j.name)} ↗</a>` : esc(j.name)}<br><button class="jpapers" data-j="${i}">عرض أوراقها في المكتبة</button></td><td>${j.q ? `<span class="q ${j.q}">${j.q}</span>` : '—'}</td><td>${j.sjr ?? '—'}</td><td>${j.core ? '<span class="badge core">متخصصة</span>' : '<span class="badge adj">مجال مجاور</span>'}</td><td>${fmt(j.n)}</td><td class="hide-m" dir="ltr" style="text-align:right">${esc(j.publisher||'')}</td></tr>`));
+      .forEach(([j,i]) => rows.push(`<tr><td class="name">${j.url ? `<a href="${esc(j.url)}" target="_blank" rel="noopener" title="الموقع الرسمي للمجلة">${esc(j.name)} ↗</a>` : esc(j.name)}<br><button class="jpapers" data-j="${i}">عرض أوراقها في المكتبة</button></td><td>${j.q ? `<span class="q ${j.q}">${j.q}</span>` : '—'}</td><td>${j.sjr ?? '—'}</td><td>${j.core ? '<span class="badge core">متخصصة</span>' : '<span class="badge adj">مجال مجاور</span>'}${j.arabic ? ' <span class="badge ar">عربية</span>' : ''}</td><td>${fmt(j.n)}</td><td class="hide-m" dir="ltr" style="text-align:right">${esc(j.publisher||'')}</td></tr>`));
   }
   $('#jtable').innerHTML = `<table class="j"><thead><tr><th>المجلة</th><th>الربع</th><th>SJR</th><th>التخصص</th><th>الأوراق</th><th class="hide-m">الناشر</th></tr></thead><tbody>${rows.join('')}</tbody></table>`;
 }

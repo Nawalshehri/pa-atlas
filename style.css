@@ -171,3 +171,5 @@ svg.trend .grid{stroke:#e4e2da}svg.trend .ax{font-size:10px;fill:#667085;font-fa
 #relSvg .node.dim circle{opacity:.22}
 .welcome .exlabel{margin:0 0 8px;font-size:.88rem;color:var(--muted)}
 .authors .arl{color:#475467;font-size:.8rem;margin-inline-start:4px}
+.badge.ar{color:#7a3e00;background:#fbe9d5}
+.paper h3[dir=auto],.paper .meta[dir=auto]{unicode-bidi:plaintext;text-align:start}
