@@ -13,7 +13,7 @@ let semState = 'idle'; // idle | loading | ready | failed
 let current = [], shown = 0, lastQuery = '';
 
 // ---------------- load ----------------
-const V = '20261206v';
+const V = '20261206w';
 async function loadJSON(u){ const r = await fetch(u + '?v=' + V); if(!r.ok) throw new Error(u); return r.json(); }
 async function init(){
   [M, P] = await Promise.all([loadJSON('data/meta.json'), loadJSON('data/papers.json')]);
@@ -336,7 +336,7 @@ document.addEventListener('click', async e => {
   }
   const au = e.target.closest('[data-author]');
   if (au){ $('#modal').hidden = true; go('search'); showAuthor(au.dataset.author); return; }
-  const t = e.target.closest('[data-topic],[data-similar],[data-cite],[data-toggle],[data-ex],[data-j]');
+  const t = e.target.closest('[data-topic],[data-similar],[data-cite],[data-toggle],[data-ex],[data-j],[data-issue]');
   if (!t) return;
   if (t.dataset.topic != null){ $('#modal').hidden = true; go('search'); showTopic(+t.dataset.topic); }
   else if (t.dataset.similar != null){
@@ -381,7 +381,7 @@ function journalIssues(ji){
   const g = new Map();
   for (let i = 0; i < N; i++) if (P.j[i] === ji){
     const [v, n] = volIss(i);
-    const k = v && n ? `${P.y[i]}|${v}|${n}` : 'early';
+    const k = v && n ? `${P.y[i]}|${v}|${n}` : P.y[i] >= M.years[1] - 1 ? 'early' : `${P.y[i]}|?|?`;
     if (!g.has(k)) g.set(k, []); g.get(k).push(i);
   }
   const keys = [...g.keys()].filter(k => k !== 'early').sort((a,b) => {
@@ -391,23 +391,23 @@ function journalIssues(ji){
   if (g.has('early')) keys.push('early');
   return {g, keys};
 }
-function irank(n){ const x = parseInt(n); return x >= 900 ? -1000 + x : x; }
+function irank(n){ const x = parseInt(n); if (isNaN(x)) return -2000; return x >= 900 ? -1000 + x : x; }
 function pageOf(i){ const b = P.bib[i] || []; return parseInt(b[2]) || 1e9; }
 function showJournal(ji, key){
   currentTopic = null; lastQuery = '';
   $('#welcome').hidden = true;
   const {g, keys} = journalIssues(ji);
   if (!keys.length){ current = {ids: [], score: new Float32Array(N), journal: ji}; rerun(); return; }
-  if (key == null || !g.has(key) && key !== 'all') key = keys[0] === 'early' && keys.length > 1 ? keys[0] : keys[0];
+  if (key == null || !g.has(key) && key !== 'all') key = keys.find(k => k !== 'early' && !k.includes('|?|')) || keys[0];
   const hasEarly = g.has('early');
   const label = k => {
-    if (k === 'early') return `منشورة إلكترونياً ولم تُسند إلى عدد بعد (${g.get(k).length})`;
-    const [y, v, n] = k.split('|'); return `${y} — المجلد ${v}، ${parseInt(n) >= 900 ? 'عدد خاص' : 'العدد ' + n} (${g.get(k).length})`;
+    if (k === 'early') return `منشورة إلكترونياً مسبقاً ولم تُسند إلى عدد بعد (${g.get(k).length})`;
+    const [y, v, n] = k.split('|'); if (v === '?') return `${y} — دراسات لم يُحدَّد عددها (${g.get(k).length})`; return `${y} — المجلد ${v}، ${parseInt(n) >= 900 ? 'عدد خاص' : 'العدد ' + n} (${g.get(k).length})`;
   };
-  const latest = keys.find(k => k !== 'early');
+  const latest = keys.find(k => k !== 'early' && !k.includes('|?|'));
   const opts = [`<option value="all">كل الأعداد</option>`].concat(keys.map(k => `<option value="${k}"${k===key?' selected':''}>${label(k)}${k===latest?' — أحدث عدد':''}</option>`)).join('');
   const jn = M.journals[ji];
-  $('#topicHits').innerHTML = `<div class="issuebar"><b>${esc(jn.name)}</b> <label>العدد: <select id="issueSel">${opts}</select></label>${hasEarly && key !== 'early' ? ` <button class="linkbtn" data-issue="early">أحدث الدراسات المنشورة إلكترونياً</button>` : ''}</div>`;
+  $('#topicHits').innerHTML = `<div class="issuebar"><b>${esc(jn.name)}</b> <label>العدد: <select id="issueSel">${opts}</select></label>${hasEarly && key !== 'early' ? ` <button class="linkbtn" data-issue="early">الدراسات المنشورة إلكترونياً قبل صدور عددها</button>` : ''}</div>`;
   if (key === 'all') $('#issueSel').value = 'all';
   $('#issueSel').onchange = e => showJournal(ji, e.target.value);
   let ids = key === 'all' ? keys.flatMap(k => g.get(k)) : g.get(key).slice();
