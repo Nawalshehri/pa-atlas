@@ -13,7 +13,7 @@ let semState = 'idle'; // idle | loading | ready | failed
 let current = [], shown = 0, lastQuery = '';
 
 // ---------------- load ----------------
-const V = '20261206w';
+const V = '20261206x';
 async function loadJSON(u){ const r = await fetch(u + '?v=' + V); if(!r.ok) throw new Error(u); return r.json(); }
 async function init(){
   [M, P] = await Promise.all([loadJSON('data/meta.json'), loadJSON('data/papers.json')]);
@@ -57,21 +57,61 @@ function renderSem(p){
 }
 
 // ---------------- filters ----------------
+function fillTopics(){
+  const sel = $('#fTopic'), a = $('#fGroup').value, keep = sel.value;
+  sel.innerHTML = '<option value="">كل الموضوعات</option>';
+  M.topics.map((t,i)=>[t,i]).filter(([t]) => a === '' || t.area === +a)
+    .sort((x,y) => (M.areaOrder.indexOf(x[0].area) - M.areaOrder.indexOf(y[0].area)) || (y[0].pin - x[0].pin) || (y[0].n - x[0].n))
+    .forEach(([t,i]) => sel.add(new Option(t.ar, i)));
+  sel.value = [...sel.options].some(o => o.value === keep) ? keep : '';
+}
+function jName(x){ return `${x.name} (${x.q||'—'})`; }
+function syncJournalBox(){ const v = $('#fJ').value; $('#fJq').value = v === '' ? '' : jName(M.journals[+v]); }
 function buildFilters(){
-  const g = $('#fGroup'); M.groups.forEach(x => g.add(new Option(x, x)));
-  const j = $('#fJ');
-  M.journals.map((x,i)=>[x,i]).sort((a,b)=>a[0].name.localeCompare(b[0].name)).forEach(([x,i]) => j.add(new Option(`${x.name} (${x.q||'—'})`, i)));
+  const g = $('#fGroup'); M.areaOrder.forEach(i => g.add(new Option(M.areas[i].ar, i)));
+  fillTopics();
+  const j = $('#fJ'), dl = $('#jlist');
+  M.journals.map((x,i)=>[x,i]).sort((a,b)=>a[0].name.localeCompare(b[0].name)).forEach(([x,i]) => {
+    j.add(new Option(jName(x), i));
+    const o = document.createElement('option'); o.value = jName(x); dl.appendChild(o);
+  });
+  const jq = $('#fJq');
+  const pickJ = () => {
+    const t = jq.value.trim();
+    let v = '';
+    if (t){
+      const low = normAr(t.toLowerCase());
+      const hit = M.journals.findIndex(x => jName(x) === t) >= 0 ? M.journals.findIndex(x => jName(x) === t)
+        : (() => { const m = M.journals.map((x,i)=>[x,i]).filter(([x]) => normAr(x.name.toLowerCase()).includes(low)); return m.length === 1 ? m[0][1] : -1; })();
+      if (hit < 0) return;
+      v = String(hit);
+    }
+    if (v !== '') jq.value = jName(M.journals[+v]);
+    if ($('#fJ').value !== v){ $('#fJ').value = v; $('#fJ').dispatchEvent(new Event('change')); }
+  };
+  jq.addEventListener('change', pickJ);
+  jq.addEventListener('input', () => { if (!jq.value.trim() || M.journals.some(x => jName(x) === jq.value)) pickJ(); });
   const y0 = $('#fY0'), y1 = $('#fY1');
   for (let y = M.years[0]; y <= M.years[1]; y++){ y0.add(new Option(y, y)); y1.add(new Option(y, y)); }
   y0.value = M.years[0]; y1.value = M.years[1];
-  ['#fGroup','#fQ','#fJ','#fY0','#fY1','#fSort','#fOpen','#fCore'].forEach(s => $(s).addEventListener('change', () => {
-    if (s === '#fJ' && !lastQuery && currentTopic == null){ const v = $('#fJ').value; if (v !== '') return showJournal(+v); }
-    return lastQuery || currentTopic != null || current.journal != null ? rerun() : null; }));
+  $('#fGroup').addEventListener('change', fillTopics);
+  ['#fGroup','#fTopic','#fQ','#fJ','#fY0','#fY1','#fSort','#fOpen','#fCore'].forEach(s => $(s).addEventListener('change', () => {
+    if (s === '#fJ' && !lastQuery && currentTopic == null && !current.browse){ const v = $('#fJ').value; if (v !== '') return showJournal(+v); }
+    return lastQuery || currentTopic != null || current.journal != null || current.browse ? rerun() : null; }));
+}
+function browseAll(){
+  currentTopic = null; lastQuery = '';
+  $('#welcome').hidden = true; document.querySelector('.intro').hidden = true;
+  $('#topicHits').innerHTML = '';
+  const ids = []; for (let i = 0; i < N; i++) ids.push(i);
+  current = {ids, score: new Float32Array(N), browse: true};
+  rerun();
 }
 function passes(i){
   const jn = M.journals[P.j[i]];
-  const g = $('#fGroup').value, q = $('#fQ').value, j = $('#fJ').value;
-  if (g && jn.group !== g) return false;
+  const g = $('#fGroup').value, q = $('#fQ').value, j = $('#fJ').value, tp = $('#fTopic').value;
+  if (g !== '' && M.topics[P.tp[i]].area !== +g) return false;
+  if (tp !== '' && P.tp[i] !== +tp) return false;
   if (q && jn.q !== q) return false;
   if (j !== '' && P.j[i] != +j) return false;
   const y = P.y[i]; if (y < +$('#fY0').value || y > +$('#fY1').value) return false;
@@ -232,7 +272,7 @@ function rerun(){
   if (!current.ids) return;
   let ids = current.ids.filter(passes);
   const s = $('#fSort').value;
-  if (s === 'new') ids.sort((a,b) => P.y[b] - P.y[a] || current.score[b] - current.score[a]);
+  if (s === 'new' || (current.browse && s === 'rel')) ids.sort((a,b) => P.y[b] - P.y[a] || P.c[b] - P.c[a]);
   else if (s === 'cite') ids.sort((a,b) => P.c[b] - P.c[a]);
   current.filtered = ids; shown = 0;
   $('#results').innerHTML = '';
@@ -240,7 +280,14 @@ function rerun(){
     ? (semState === 'ready' ? `${fmt(ids.length)} ورقة مرتبطة بموضوعك (بالكلمات المفتاحية والمعنى)` : `${fmt(ids.length)} ورقة تحتوي كلمات البحث`)
     + (current.phrases && current.phrases.length ? ` — الأوراق التي تتناول «${current.phrases.join('»، «')}» تحديداً تظهر أولاً` : '')
     : (semState === 'loading' ? 'لا نتائج بالكلمات المفتاحية بعد — انتظر اكتمال تجهيز البحث بالمعنى، وستظهر النتائج تلقائياً.' : 'لا توجد نتائج مطابقة للفلاتر المختارة.');
-  if (current.journal != null) $('#insights').innerHTML = ''; else renderInsights(trendSet(ids), ids, null);
+  if (current.browse){
+    const parts = [];
+    if ($('#fGroup').value !== '') parts.push('مجال «' + M.areas[+$('#fGroup').value].ar + '»');
+    if ($('#fTopic').value !== '') parts.push('موضوع «' + M.topics[+$('#fTopic').value].ar + '»');
+    if ($('#fJ').value !== '') parts.push('مجلة «' + M.journals[+$('#fJ').value].name + '»');
+    $('#resInfo').textContent = ids.length ? `${fmt(ids.length)} دراسة${parts.length ? ' في ' + parts.join(' و') : ' في المكتبة'} — مرتبة ${s === 'cite' ? 'بالأكثر استشهاداً' : 'بالأحدث'}` : 'لا توجد دراسات مطابقة للتصفية المختارة.';
+  }
+  if (current.journal != null) $('#insights').innerHTML = ''; else renderInsights(current.browse ? ids : trendSet(ids), ids, null);
   showMore();
 }
 function showMore(){
@@ -338,7 +385,7 @@ document.addEventListener('click', async e => {
   if (au){ $('#modal').hidden = true; go('search'); showAuthor(au.dataset.author); return; }
   const t = e.target.closest('[data-topic],[data-similar],[data-cite],[data-toggle],[data-ex],[data-j],[data-issue]');
   if (!t) return;
-  if (t.dataset.topic != null){ $('#modal').hidden = true; go('search'); showTopic(+t.dataset.topic); }
+  if (t.dataset.topic != null){ $('#modal').hidden = true; go('search'); $('#fGroup').value = ''; fillTopics(); showTopic(+t.dataset.topic); }
   else if (t.dataset.similar != null){
     const i = +t.dataset.similar; const ids = similar(i);
     openModal(`<h2>أوراق مشابهة لـ: <span dir="ltr">${esc(P.t[i])}</span></h2><div class="results">${ids.map(card).join('')}</div>`);
@@ -350,7 +397,7 @@ document.addEventListener('click', async e => {
   else if (t.dataset.toggle != null){ const el = $('#abs' + t.dataset.toggle); el.classList.toggle('open'); t.textContent = el.classList.contains('open') ? 'إخفاء' : 'عرض الملخص كاملاً'; }
   else if (t.dataset.ex != null){ $('#q').value = t.dataset.ex; runSearch(t.dataset.ex); }
   else if (t.dataset.issue != null && current.journal != null){ showJournal(current.journal, t.dataset.issue); }
-  else if (t.dataset.j != null){ go('search'); $('#fJ').value = t.dataset.j; $('#q').value = ''; showJournal(+t.dataset.j); }
+  else if (t.dataset.j != null){ go('search'); $('#fJ').value = t.dataset.j; syncJournalBox(); $('#q').value = ''; showJournal(+t.dataset.j); }
 });
 
 function showTopic(ti){
@@ -712,7 +759,7 @@ function go(v){
   if (v === 'saudi') renderSaudi();
 }
 document.querySelectorAll('.tab').forEach(t => t.addEventListener('click', () => go(t.dataset.view)));
-$('#searchForm').addEventListener('submit', e => { e.preventDefault(); runSearch($('#q').value); });
+$('#searchForm').addEventListener('submit', e => { e.preventDefault(); const q = $('#q').value.trim(); if (q) runSearch(q); else browseAll(); });
 $('#q').addEventListener('focus', () => { if (semState === 'idle') ensureModel(); }, {once:true});
 $('#more').addEventListener('click', showMore);
 function route(){

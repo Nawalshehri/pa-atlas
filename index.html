@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
-<link rel="stylesheet" href="style.css?v=20261206w">
+<link rel="stylesheet" href="style.css?v=20261206x">
 </head>
 <body>
 <header class="top">
@@ -40,7 +40,7 @@
     <p class="fbline">المكتبة في طور التطوير، و<a href="#feedback" data-fb="1">ملاحظاتكم</a> محلّ ترحيب.</p>
   </div>
   <form id="searchForm" class="searchbox" autocomplete="off">
-    <input id="q" type="search" placeholder="اكتب موضوعك بالعربي أو الإنجليزي… مثال: مقاومة الموظفين للتغيير في الجهات الحكومية" aria-label="بحث">
+    <input id="q" type="search" placeholder="اكتب موضوعك بالعربي أو الإنجليزي، أو اختر مجالاً أو مجلة من التصفية واضغط ابحث" aria-label="بحث">
     <button type="submit">ابحث</button>
   </form>
   <div id="semStatus" class="semstatus"></div>
@@ -49,11 +49,16 @@
     <label>المجال
       <select id="fGroup"><option value="">كل المجالات</option></select>
     </label>
+    <label>الموضوع
+      <select id="fTopic"><option value="">كل الموضوعات</option></select>
+    </label>
     <label>الربع
       <select id="fQ"><option value="">كل الأرباع</option><option>Q1</option><option>Q2</option><option>Q3</option></select>
     </label>
     <label>المجلة
-      <select id="fJ"><option value="">كل المجلات</option></select>
+      <input id="fJq" type="search" list="jlist" placeholder="اكتب اسم المجلة أو اختر…" autocomplete="off">
+      <datalist id="jlist"></datalist>
+      <select id="fJ" hidden><option value="">كل المجلات</option></select>
     </label>
     <label>من سنة
       <select id="fY0"></select>
@@ -175,6 +180,6 @@
 <div id="modal" class="modal" hidden><div class="modal-card"><button class="x" id="modalX" aria-label="إغلاق">×</button><div id="modalBody"></div></div></div>
 
 <footer>أطلس أبحاث الإدارة العامة · البيانات من OpenAlex · التصنيف من SCImago<br><a href="#feedback" data-fb="1">ملاحظاتكم ومقترحاتكم محلّ ترحيب</a></footer>
-<script type="module" src="app.js?v=20261206w"></script>
+<script type="module" src="app.js?v=20261206x"></script>
 </body>
 </html>
