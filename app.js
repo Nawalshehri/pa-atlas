@@ -15,7 +15,7 @@ window.__atlasSem = () => semState; // test hook (read-only)
 let current = [], shown = 0, lastQuery = '', lastRaw = '';
 
 // ---------------- load ----------------
-const V = '20261207b';
+const V = '20261207c';
 async function loadJSON(u){ const r = await fetch(u + '?v=' + V); if(!r.ok) throw new Error(u); return r.json(); }
 async function init(){
   [M, P] = await Promise.all([loadJSON('data/meta.json'), loadJSON('data/papers.json')]);
