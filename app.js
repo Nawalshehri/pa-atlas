@@ -3,6 +3,7 @@ const DIM = 384;
 const MODEL_ID = 'Xenova/multilingual-e5-small';
 const TF_URL = 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.1';
 const PAGE = 20;
+const SEM_POOL = 3000, SEM_CAP = 600; // semantic relevance pool and maximum shown after filtering
 
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -10,10 +11,11 @@ const fmt = n => n.toLocaleString('ar-SA');
 
 let M, P, ABS = null, EMB = null, extractor = null, N = 0;
 let semState = 'idle'; // idle | loading | ready | failed
-let current = [], shown = 0, lastQuery = '';
+window.__atlasSem = () => semState; // test hook (read-only)
+let current = [], shown = 0, lastQuery = '', lastRaw = '';
 
 // ---------------- load ----------------
-const V = '20261206x';
+const V = '20261207a';
 async function loadJSON(u){ const r = await fetch(u + '?v=' + V); if(!r.ok) throw new Error(u); return r.json(); }
 async function init(){
   [M, P] = await Promise.all([loadJSON('data/meta.json'), loadJSON('data/papers.json')]);
@@ -43,7 +45,7 @@ async function ensureModel(){
       progress_callback: p => { if (p.status === 'progress' && p.file && p.file.endsWith('.onnx')) renderSem(p.progress); }
     });
     semState = 'ready'; renderSem();
-    if (lastQuery) runSearch(lastQuery, true);
+    if (lastQuery) runSearch(lastRaw || lastQuery, true);
   }catch(e){
     console.error(e); semState = 'failed'; renderSem();
   }
@@ -95,9 +97,18 @@ function buildFilters(){
   for (let y = M.years[0]; y <= M.years[1]; y++){ y0.add(new Option(y, y)); y1.add(new Option(y, y)); }
   y0.value = M.years[0]; y1.value = M.years[1];
   $('#fGroup').addEventListener('change', fillTopics);
+  $('#fClear').addEventListener('click', clearFilters);
   ['#fGroup','#fTopic','#fQ','#fJ','#fY0','#fY1','#fSort','#fOpen','#fCore'].forEach(s => $(s).addEventListener('change', () => {
     if (s === '#fJ' && !lastQuery && currentTopic == null && !current.browse){ const v = $('#fJ').value; if (v !== '') return showJournal(+v); }
     return lastQuery || currentTopic != null || current.journal != null || current.browse ? rerun() : null; }));
+}
+function clearFilters(){
+  for (const id of ['#fGroup','#fQ','#fJ']) $(id).value = '';
+  fillTopics(); $('#fTopic').value = ''; $('#fJq').value = '';
+  $('#fY0').value = M.years[0]; $('#fY1').value = M.years[1];
+  $('#fOpen').checked = false; $('#fCore').checked = false;
+  if (current.journal != null) current = {ids: [], score: new Float32Array(N)};
+  if (lastQuery) rerun(); else if (current.browse) rerun(); else if (currentTopic != null) rerun();
 }
 function browseAll(){
   currentTopic = null; lastQuery = '';
@@ -232,9 +243,28 @@ function topicMatches(q){
   }).slice(0, 6);
 }
 let currentTopic = null;
+// exact phrases: text in "…" “…” or «…» must appear literally (title, keywords, or an open-licence abstract)
+const QUOTE_RE = /["“”«»]([^"“”«»]{2,})["“”«»]/g;
+function flat(s){ return ' ' + normAr(String(s).toLowerCase()).replace(/[^\p{L}\p{N}]+/gu, ' ').trim() + ' '; }
+let FLAT = null;
+function exactMatches(phrases){
+  if (!FLAT || FLAT.abs !== !!ABS){
+    FLAT = new Array(N);
+    for (let i = 0; i < N; i++) FLAT[i] = flat(P.t[i] + ' ' + (P.kw[i]||'') + ' ' + (ABS && ABS[i] ? ABS[i][0] : ''));
+    FLAT.abs = !!ABS;
+  }
+  // an Arabic phrase also matches its glossary English equivalent (e.g. «القيادة التحويلية» = "transformational leadership")
+  const ps = phrases.map(p => { const alts = [flat(p)]; if (/[\u0600-\u06FF]/.test(p)){ const en = translate(p); if (en) alts.push(flat(en)); } return alts; });
+  const out = [];
+  for (let i = 0; i < N; i++) if (ps.every(alts => alts.some(a => FLAT[i].includes(a)))) out.push(i);
+  return out;
+}
 async function runSearch(q, silent){
   currentTopic = null;
-  lastQuery = q.trim(); if (!lastQuery) return;
+  const raw = q.trim(); if (!raw) return;
+  const exact = [...raw.matchAll(QUOTE_RE)].map(m => m[1].trim()).filter(Boolean);
+  q = exact.length ? raw.replace(QUOTE_RE, ' $1 ').replace(/\s+/g, ' ').trim() : raw;
+  lastQuery = q; lastRaw = raw;
   $('#welcome').hidden = true; document.querySelector('.intro').hidden = true;
   if (semState === 'idle') ensureModel();
   const en = translate(lastQuery);
@@ -255,8 +285,15 @@ async function runSearch(q, silent){
   let ids = [];
   for (let i = 0; i < N; i++) if (score[i] > 0) ids.push(i);
   ids.sort((a,b) => score[b] - score[a]);
-  if (semState === 'ready') ids = ids.slice(0, 600); // semantic: keep the closest 600
-  current = {ids, score};
+  // semantic mode: keep a wide relevance pool (closest POOL papers in the whole library);
+  // filters are applied to this pool first, and only then are the closest CAP results shown (see rerun).
+  let exactIds = null;
+  if (exact.length){
+    exactIds = exactMatches(exact);
+    const set = new Set(exactIds);
+    ids = exactIds.slice().sort((a,b) => score[b] - score[a]);  // every literal match, ranked by relevance
+  } else if (semState === 'ready') ids = ids.slice(0, SEM_POOL);
+  current = {ids, score, cap: semState === 'ready' && !exact.length ? SEM_CAP : 0, exact};
   current.phrases = pq.list;
   current.phraseIds = pq.hits.map(h => h[0]);
   current.qEn = (en || lastQuery);
@@ -271,13 +308,15 @@ function rerun(){
   if (currentTopic != null) return showTopic(currentTopic);
   if (!current.ids) return;
   let ids = current.ids.filter(passes);
+  const pooled = ids.length;
+  if (current.cap && ids.length > current.cap) ids = ids.slice(0, current.cap);
   const s = $('#fSort').value;
   if (s === 'new' || (current.browse && s === 'rel')) ids.sort((a,b) => P.y[b] - P.y[a] || P.c[b] - P.c[a]);
   else if (s === 'cite') ids.sort((a,b) => P.c[b] - P.c[a]);
   current.filtered = ids; shown = 0;
   $('#results').innerHTML = '';
   $('#resInfo').textContent = ids.length
-    ? (semState === 'ready' ? `${fmt(ids.length)} ورقة مرتبطة بموضوعك (بالكلمات المفتاحية والمعنى)` : `${fmt(ids.length)} ورقة تحتوي كلمات البحث`)
+    ? (current.exact && current.exact.length ? `${fmt(ids.length)} دراسة ورد فيها ${current.exact.map(x => '«' + x + '»').join(' و')} حرفياً، مرتبة بحسب الصلة` : current.cap ? (pooled > ids.length ? `أقرب ${fmt(ids.length)} دراسة إلى موضوعك (بالكلمات المفتاحية والمعنى)` : `${fmt(ids.length)} دراسة مرتبطة بموضوعك (بالكلمات المفتاحية والمعنى)`) : `${fmt(ids.length)} دراسة تحتوي كلمات البحث`)
     + (current.phrases && current.phrases.length ? ` — الأوراق التي تتناول «${current.phrases.join('»، «')}» تحديداً تظهر أولاً` : '')
     : (semState === 'loading' ? 'لا نتائج بالكلمات المفتاحية بعد — انتظر اكتمال تجهيز البحث بالمعنى، وستظهر النتائج تلقائياً.' : 'لا توجد نتائج مطابقة للفلاتر المختارة.');
   if (current.browse){
@@ -536,7 +575,7 @@ function coConcepts(tset){
 function showCombo(n){
   const vs = new Set(varSets()[n]); const set = (current.tset || []).filter(i => vs.has(i));
   set.sort((a,b) => P.c[b] - P.c[a]);
-  openModal(`<h2>دراسات جمعت موضوعك مع «${esc(M.vars[n][0])}» <span class="muted" dir="ltr">${esc(M.vars[n][1])}</span> — ${fmt(set.length)} دراسة</h2><div class="results">${set.slice(0,40).map(card).join('')}</div>`);
+  openModal(`<h2>الدراسات التي ورد فيها موضوعك ومفهوم «${esc(M.vars[n][0])}» <span class="muted" dir="ltr">${esc(M.vars[n][1])}</span> — ${fmt(set.length)} دراسة</h2><div class="results">${set.slice(0,200).map(card).join('')}</div>`);
 }
 document.addEventListener('click', e => { const b = e.target.closest('[data-co]'); if (b) showCombo(+b.dataset.co); });
 
@@ -552,8 +591,8 @@ function renderInsights(tset, ids, ti){
     <div class="ingrid">
       <div class="incard"><h4>الاتجاه البحثي عبر السنوات</h4>${trendSVG([{name:'عدد الدراسات', color:'#0f5f5a', vals:raw}], {h:150})}
         <p class="muted">${note ? '<b>' + note + '.</b> ' : ''}محسوب على ${fmt(tset.length)} دراسة تتناول الموضوع مباشرة. سنة ${M.years[1]} لم تكتمل بعد.</p></div>
-      <div class="incard"><h4>أبرز الباحثين</h4>${auth.length ? `<ol class="authors">${auth.map(([n,o]) => `<li><button data-author="${esc(n)}" dir="ltr">${esc(n)}</button><span>${fmt(o.n)} دراسات · ${fmt(o.c)} استشهاداً</span></li>`).join('')}</ol><p class="muted">الأكثر نشراً في هذه النتائج داخل مجلات المكتبة. الأسماء كما ترد في قاعدة البيانات، وقد يتكرر الباحث بصيغتين.</p>` : '<p class="muted">لا يوجد باحث له أكثر من دراسة في هذه النتائج.</p>'}</div>
-      ${(() => { const co = coConcepts(tset); return co.length ? `<div class="incard"><h4>المتغيرات المدروسة مع موضوعك</h4><ol class="authors">${co.map(o => `<li><button data-co="${o.n}">${esc(M.vars[o.n][0])}</button> <span class="arl" dir="ltr">${esc(M.vars[o.n][1])}</span><span>${fmt(o.c)} دراسة</span></li>`).join('')}</ol><p class="muted">المفاهيم التي تكررت مع موضوعك في الدراسات نفسها أكثر من المعتاد. اضغط أي مفهوم لعرض الدراسات التي جمعتهما، فالعلاقات النادرة قد تشير إلى فجوة بحثية.</p></div>` : ''; })()}
+      <div class="incard"><h4>الباحثون الأكثر نشراً ضمن نطاق الأطلس</h4>${auth.length ? `<ol class="authors">${auth.map(([n,o]) => `<li><button data-author="${esc(n)}" dir="ltr">${esc(n)}</button><span>${fmt(o.n)} دراسات · ${fmt(o.c)} استشهاداً</span></li>`).join('')}</ol><p class="muted">مرتبون بعدد دراساتهم في هذه النتائج داخل مجلات الأطلس فقط، والترتيب ليس تقييماً لمكانة الباحث أو جودة إنتاجه. الأسماء كما ترد في OpenAlex، وقد يظهر الباحث نفسه بصيغتين.</p>` : '<p class="muted">لا يوجد باحث له أكثر من دراسة في هذه النتائج.</p>'}</div>
+      ${(() => { const co = coConcepts(tset); return co.length ? `<div class="incard"><h4>المفاهيم المتزامنة مع موضوع البحث</h4><ol class="authors">${co.map(o => `<li><button data-co="${o.n}">${esc(M.vars[o.n][0])}</button> <span class="arl" dir="ltr">${esc(M.vars[o.n][1])}</span><span title="عدد الدراسات التي ورد فيها المفهوم مع موضوعك، ونسبة تكرار اجتماعهما إلى المتوقع">${fmt(o.c)} دراسة · ×${o.lift.toFixed(1)}</span></li>`).join('')}</ol><p class="muted">المفاهيم التي وردت مع موضوعك في الدراسات نفسها (في العنوان أو الملخص أو الكلمات المفتاحية). الرقم الأول عدد هذه الدراسات، و(×) نسبة اجتماع المفهومين إلى المتوقع لو كان ورودهما مستقلاً؛ ولا يُعرض إلا ما بلغت نسبته 1.5 فأكثر. اضغط أي مفهوم لعرض الدراسات التي ورد فيها المفهومان.</p><p class="muted note">تعكس النتائج تزامن ظهور المفاهيم في الأدبيات المتاحة، ولا تعني بالضرورة أن الدراسات اختبرت علاقة مباشرة أو سببية بينها.</p></div>` : ''; })()}
       ${rel.length ? `<div class="incard"><h4>موضوعات مرتبطة</h4><div class="chips">${rel.map(([j]) => `<button class="chip" data-topic="${j}">${esc(M.topics[j].ar)}</button>`).join('')}</div></div>` : ''}
     </div></details>`;
 }

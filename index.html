@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
-<link rel="stylesheet" href="style.css?v=20261206x">
+<link rel="stylesheet" href="style.css?v=20261207a">
 </head>
 <body>
 <header class="top">
@@ -36,7 +36,7 @@
 <section id="view-search" class="view active">
   <div class="intro">
     <h2>أطلس أبحاث الإدارة العامة</h2>
-    <p>مكتبة بحثية متخصصة تجمع الأوراق المنشورة في أبرز المجلات المحكّمة في الإدارة العامة، والموارد البشرية العامة، والمالية العامة، والإدارة الصحية، والحكومة الرقمية، والسياسات العامة. تهدف إلى أن يجد الطالب والباحث أدبيات تخصصه بسرعة ودقة، وأن يرى خريطة المجال كاملة ليكتشف الموضوعات المزدحمة والفجوات البحثية.</p>
+    <p>مكتبة بحثية متخصصة تجمع الأوراق المنشورة في أبرز المجلات المحكّمة في الإدارة العامة، والموارد البشرية العامة، والمالية العامة، والإدارة الصحية، والحكومة الرقمية، والسياسات العامة. تهدف إلى أن يجد الطالب والباحث أدبيات تخصصه بسرعة ودقة، وأن يرى خريطة المجال كاملة ليكتشف الموضوعات المزدحمة والمجالات البحثية المحتملة.</p>
     <p class="fbline">المكتبة في طور التطوير، و<a href="#feedback" data-fb="1">ملاحظاتكم</a> محلّ ترحيب.</p>
   </div>
   <form id="searchForm" class="searchbox" autocomplete="off">
@@ -56,7 +56,7 @@
       <select id="fQ"><option value="">كل الأرباع</option><option>Q1</option><option>Q2</option><option>Q3</option></select>
     </label>
     <label>المجلة
-      <input id="fJq" type="search" list="jlist" placeholder="اكتب اسم المجلة أو اختر…" autocomplete="off">
+      <input id="fJq" type="search" dir="auto" list="jlist" placeholder="اكتب اسم المجلة أو اختر…" autocomplete="off">
       <datalist id="jlist"></datalist>
       <select id="fJ" hidden><option value="">كل المجلات</option></select>
     </label>
@@ -71,6 +71,7 @@
     </label>
     <label class="chk"><input type="checkbox" id="fCore"> المجلات المتخصصة في الإدارة العامة فقط</label>
     <label class="chk"><input type="checkbox" id="fOpen"> مفتوحة الوصول فقط</label>
+    <button type="button" id="fClear" class="clearbtn">مسح كل التصفيات</button>
   </div>
   </details>
   <div id="topicHits" class="topichits"></div>
@@ -80,7 +81,9 @@
   <button id="more" class="more" hidden>عرض المزيد</button>
   <div id="welcome" class="welcome">
     <p class="exlabel">أمثلة للبحث:</p>
+
     <div class="examples" id="examples"></div>
+    <p class="muted searchtip">للمطابقة الحرفية ضع العبارة بين علامتي تنصيص، مثل: <span dir="ltr">"employee voice"</span> أو «القيادة التحويلية».</p>
   </div>
 </section>
 
@@ -128,7 +131,7 @@
 <!-- ABOUT -->
 <section id="view-about" class="view about">
   <h2>عن المكتبة</h2>
-  <p>أطلس أبحاث الإدارة العامة مكتبة بحثية متخصصة تجمع الأوراق المنشورة في أبرز المجلات المحكّمة في الإدارة العامة، والموارد البشرية العامة، والمالية العامة، والإدارة الصحية، والحكومة الرقمية، والسياسات العامة. تهدف إلى أن يجد الطالب والباحث أدبيات تخصصه بسرعة ودقة، وأن يرى خريطة المجال كاملة ليكتشف الموضوعات المزدحمة والفجوات البحثية.</p>
+  <p>أطلس أبحاث الإدارة العامة مكتبة بحثية متخصصة تجمع الأوراق المنشورة في أبرز المجلات المحكّمة في الإدارة العامة، والموارد البشرية العامة، والمالية العامة، والإدارة الصحية، والحكومة الرقمية، والسياسات العامة. تهدف إلى أن يجد الطالب والباحث أدبيات تخصصه بسرعة ودقة، وأن يرى خريطة المجال كاملة ليكتشف الموضوعات المزدحمة والمجالات البحثية المحتملة.</p>
   <h3>كيف بُنيت؟</h3>
   <ul>
     <li><b>البيانات:</b> بيانات الأوراق (العنوان، المؤلفون، المجلة، السنة، الاستشهادات) من قاعدة OpenAlex المفتوحة.</li>
@@ -180,6 +183,6 @@
 <div id="modal" class="modal" hidden><div class="modal-card"><button class="x" id="modalX" aria-label="إغلاق">×</button><div id="modalBody"></div></div></div>
 
 <footer>أطلس أبحاث الإدارة العامة · البيانات من OpenAlex · التصنيف من SCImago<br><a href="#feedback" data-fb="1">ملاحظاتكم ومقترحاتكم محلّ ترحيب</a></footer>
-<script type="module" src="app.js?v=20261206x"></script>
+<script type="module" src="app.js?v=20261207a"></script>
 </body>
 </html>
