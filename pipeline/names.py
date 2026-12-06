@@ -54,7 +54,8 @@ T={0:("السياسة الصحية والعدالة الصحية في أمريك
 103:("المنظمات غير الحكومية وعلاقتها بالحكومة","NGOs & government relations"),104:("المؤسسات الاجتماعية وسندات الأثر الاجتماعي","Social enterprise & social impact bonds"),
 105:("العطاء الخيري وسلوك المتبرعين","Charitable giving & donor behavior"),106:("المجتمع المدني والمناصرة","Civil society & advocacy"),107:("التطوع وإدارة المتطوعين","Volunteering & volunteer management")}
 A=[("القيادة والموارد البشرية والسلوك التنظيمي","Leadership, HRM & organizational behavior","#1b7f79",[8,42,44,49,55,74]),
-("البيروقراطية والسياسة والمساواة","Bureaucracy, politics & equity","#7a5195",[18,26,50,58,87,92,95]),
+("البيروقراطية والسياسة","Bureaucracy & politics","#7a5195",[18,50,58,87]),
+("النوع الاجتماعي والمساواة","Gender & equity","#17becf",[95,26,92]),
 ("نظرية الإدارة العامة وإصلاحها","PA theory & reform","#5c6b7a",[13,14,21,27,71,86]),
 ("التخطيط الاستراتيجي والأداء والمساءلة","Strategic planning, performance & accountability","#d45087",[100,3,20,57]),
 ("المالية العامة والمحاسبة الحكومية","Public finance & government accounting","#c27c0e",[29,38,45,62,68,80]),
