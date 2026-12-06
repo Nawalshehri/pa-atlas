@@ -43,6 +43,20 @@ au=lambda a:'' if not a else (', '.join(a[:3])+(' et al.' if len(a)>3 else ''))
 P=dict(id=[c['id'] for c in C],t=[c['t'] for c in C],y=[c['y'] for c in C],j=[jidx[c['j']] for c in C],au=[au(c['au']) for c in C],af=[c['au'] for c in C],
  doi=[c['doi'].replace('https://doi.org/','') for c in C],c=[c['c'] for c in C],tp=[tmap[int(l)] for l in L],kw=['; '.join(c['kw']) for c in C],
  oa=[c['oa'] or '' for c in C],x=XYn[:,0].astype(int).tolist(),y2=XYn[:,1].astype(int).tolist(),ha=[1 if len(c['a'])>100 else 0 for c in C],ph=ph)
+B=json.load(open('build/biblio.json'))
+bib=[B.get(c['id'],['','','','',[]]) for c in C]
+P['bib']=[[b[0],b[1],b[2],b[3]] for b in bib]
+SA=re.compile(r"\bsaudi|\bksa\b|riyadh|jeddah|jiddah|makkah|mecca|medina|madinah|dammam|vision 2030|kingdom of saudi",re.I)
+P['sa']=[1 if SA.search(c['t']+' '+c['a']+' '+' '.join(c['kw'])) else (2 if 'SA' in b[4] else 0) for c,b in zip(C,bib)]
+SECT=[('health', 'health|hospital|patient|physician|nurs|medical|clinic'), ('digital', 'digital|e-government|electronic government|e-services|artificial intelligence|\\bai\\b|cyber|open data|smart (city|cities|government)|information system|technology adoption'), ('hr', 'employee|workforce|human resource|\\bhrm\\b|turnover|career|recruit|job satisfaction|staff|civil servant'), ('finance', 'fiscal|budget|financ|public spending|government spending|tax|oil revenue|econom'), ('edu', 'universit|higher education|school|student|teacher'), ('local', 'municipal|local government|cities|urban'), ('env', 'energy|environment|sustainab|climate|water'), ('women', 'women|gender|female')]
+P['sec']=[[k for k,p in SECT if re.search(p,c['t']+' '+c['a']+' '+' '.join(c['kw']),re.I)] if s else [] for c,s in zip(C,P['sa'])]
+# topic relations: centroid similarity
+cent=np.zeros((len(tmap),E.shape[1]))
+for t,i in tmap.items(): cent[i]=E[L==t].mean(0)
+cent/=np.linalg.norm(cent,axis=1,keepdims=True); S=cent@cent.T
+mu=S[~np.eye(len(S),dtype=bool)].mean(); sd=S[~np.eye(len(S),dtype=bool)].std()
+for i,t in enumerate(topics):
+    o=[j for j in np.argsort(-S[i]) if j!=i][:6]; t['rel']=[[int(j),round(float((S[i,j]-mu)/sd),2)] for j in o]
 LIC={'cc-by':'CC BY','cc-by-nc':'CC BY-NC','cc-by-nc-nd':'CC BY-NC-ND','cc-by-nd':'CC BY-ND','cc-by-sa':'CC BY-SA','cc-by-nc-sa':'CC BY-NC-SA','public-domain':'Public domain (CC0)','cc0':'CC0'}
 ABS={i:[c['a'],LIC[c['lic']]] for i,c in enumerate(C) if c['a'] and c['lic'] in LIC}
 for j in J:

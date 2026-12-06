@@ -13,7 +13,7 @@ let semState = 'idle'; // idle | loading | ready | failed
 let current = [], shown = 0, lastQuery = '';
 
 // ---------------- load ----------------
-const V = '20261206c';
+const V = '20261206h';
 async function loadJSON(u){ const r = await fetch(u + '?v=' + V); if(!r.ok) throw new Error(u); return r.json(); }
 async function init(){
   [M, P] = await Promise.all([loadJSON('data/meta.json'), loadJSON('data/papers.json')]);
@@ -102,16 +102,24 @@ function keywordScores(q){
 // --- exact-concept matching: phrases found in each paper's title, keywords and abstract ---
 let PHI = null;
 const GEN = new Set(['management','public','sector','government','governments','organizations','organization','services','service','policy','research','study','analysis','effect','impact','role','agencies','employees']);
+let PDF = null;
+function phraseDF(){ if (PDF) return PDF; PDF = new Uint32Array(M.phrases.length); for (const ph of P.ph) for (const k of ph) PDF[k]++; return PDF; }
 function queryPhrases(text){
   if (!PHI){ PHI = new Map(M.phrases.map((p,i) => [p,i])); }
+  const df = phraseDF();
   const w = text.toLowerCase().replace(/&/g,' ').match(/[a-z0-9-]+/g) || [];
+  // candidate terms; prefer longer, then more common ones (avoids odd joins across synonyms)
+  const cand = [];
+  for (const n of [3,2,1]) for (let i = 0; i + n <= w.length; i++){
+    const k = PHI.get(w.slice(i, i+n).join(' '));
+    if (k != null && (n === 1 || df[k] >= 3)) cand.push({i, n, k, s: (n > 1 ? 1e6 * n : 0) + df[k]});
+  }
+  cand.sort((x,y) => y.s - x.s);
   const used = new Array(w.length).fill(false); const hits = []; const list = [];
-  for (const n of [3,2,1]){
-    for (let i = 0; i + n <= w.length; i++){
-      if (used.slice(i, i+n).some(Boolean)) continue;
-      const k = PHI.get(w.slice(i, i+n).join(' '));
-      if (k != null){ hits.push([k, n > 1 ? 1 : 0.5]); if (n > 1){ const g = w.slice(i,i+n); if (!GEN.has(g[0]) && !GEN.has(g[g.length-1])) list.push(g.join(' ')); } for (let j = i; j < i+n; j++) used[j] = true; }
-    }
+  for (const c of cand){
+    if (used.slice(c.i, c.i+c.n).some(Boolean)) continue;
+    hits.push([c.k, c.n > 1 ? 1 : 0.5]); for (let j = c.i; j < c.i+c.n; j++) used[j] = true;
+    if (c.n > 1){ const g = w.slice(c.i, c.i+c.n); if (!GEN.has(g[0]) && !GEN.has(g[g.length-1])) list.push(g.join(' ')); }
   }
   return {hits, list};
 }
@@ -208,6 +216,7 @@ async function runSearch(q, silent){
   if (semState === 'ready') ids = ids.slice(0, 600); // semantic: keep the closest 600
   current = {ids, score};
   current.phrases = pq.list;
+  current.pb = pb;
   // topics
   const cnt = new Map(); for (const i of ids.slice(0, 60)) cnt.set(P.tp[i], (cnt.get(P.tp[i])||0) + 1);
   const th = [...cnt.entries()].filter(([,c]) => c >= 6).sort((x,y) => y[1]-x[1]).slice(0, 4).map(([t]) => [M.topics[t], t]);
@@ -227,6 +236,7 @@ function rerun(){
     ? (semState === 'ready' ? `${fmt(ids.length)} ورقة مرتبطة بموضوعك (بالكلمات المفتاحية والمعنى)` : `${fmt(ids.length)} ورقة تحتوي كلمات البحث`)
     + (current.phrases && current.phrases.length ? ` — الأوراق التي تتناول «${current.phrases.join('»، «')}» تحديداً تظهر أولاً` : '')
     : (semState === 'loading' ? 'لا نتائج بالكلمات المفتاحية بعد — انتظر اكتمال تجهيز البحث بالمعنى، وستظهر النتائج تلقائياً.' : 'لا توجد نتائج مطابقة للفلاتر المختارة.');
+  renderInsights(trendSet(ids), ids, null);
   showMore();
 }
 function showMore(){
@@ -263,15 +273,42 @@ function card(i){
       ${a ? `<button data-toggle="${i}">عرض الملخص كاملاً</button>` : ''}
       <button data-similar="${i}">أوراق مشابهة</button>
       <button data-cite="${i}">نسخ المرجع (APA)</button>
+      <button data-exp="bib" data-i="${i}">BibTeX</button>
+      <button data-exp="ris" data-i="${i}">RIS</button>
     </div>
   </article>`;
 }
+function apaAuthors(i){
+  const names = (P.af[i]||[]).map(n => { const parts = n.trim().split(/\s+/); const last = parts.pop(); return last + (parts.length ? ', ' + parts.map(p => p[0] + '.').join(' ') : ''); });
+  return names.length > 20 ? names.slice(0,19).join(', ') + ', . . . ' + names.at(-1) : names.length > 1 ? names.slice(0,-1).join(', ') + ', & ' + names.at(-1) : (names[0]||'');
+}
 function apa(i){
-  const au = P.af[i] || [];
-  const names = au.map(n => { const parts = n.trim().split(/\s+/); const last = parts.pop(); return last + (parts.length ? ', ' + parts.map(p => p[0] + '.').join(' ') : ''); });
-  let a = names.length > 20 ? names.slice(0,19).join(', ') + ', ... ' + names.at(-1) : names.length > 1 ? names.slice(0,-1).join(', ') + ', & ' + names.at(-1) : (names[0]||'');
-  const jn = M.journals[P.j[i]].name;
-  return `${a} (${P.y[i]}). ${P.t[i]}. ${jn}.${P.doi[i] ? ' https://doi.org/' + P.doi[i] : ''}`;
+  const jn = M.journals[P.j[i]].name; const [v,is,p1,p2] = (P.bib && P.bib[i]) || [];
+  let src = jn; if (v) src += ', ' + v + (is ? `(${is})` : ''); if (p1) src += ', ' + p1 + (p2 && p2 !== p1 ? '–' + p2 : '');
+  return `${apaAuthors(i)} (${P.y[i]}). ${P.t[i]}. ${src}.${P.doi[i] ? ' https://doi.org/' + P.doi[i] : ''}`;
+}
+function bibtex(i){
+  const [v,is,p1,p2] = (P.bib && P.bib[i]) || [];
+  const first = ((P.af[i]||[''])[0].split(/\s+/).pop()||'paper').replace(/[^A-Za-z]/g,'');
+  const key = first + P.y[i] + (P.t[i].match(/[A-Za-z]{4,}/)||['x'])[0];
+  const f = [['author',(P.af[i]||[]).join(' and ')],['title',P.t[i]],['journal',M.journals[P.j[i]].name],['year',P.y[i]],['volume',v],['number',is],['pages',p1 ? p1 + (p2 && p2 !== p1 ? '--' + p2 : '') : ''],['doi',P.doi[i]]].filter(x => x[1]);
+  return `@article{${key},\n` + f.map(([k,val]) => `  ${k} = {${String(val).replace(/[{}]/g,'')}}`).join(',\n') + '\n}';
+}
+function ris(i){
+  const [v,is,p1,p2] = (P.bib && P.bib[i]) || [];
+  const L = ['TY  - JOUR', ...(P.af[i]||[]).map(x => 'AU  - ' + x), 'TI  - ' + P.t[i], 'JO  - ' + M.journals[P.j[i]].name, 'PY  - ' + P.y[i]];
+  if (v) L.push('VL  - ' + v); if (is) L.push('IS  - ' + is); if (p1) L.push('SP  - ' + p1); if (p2) L.push('EP  - ' + p2);
+  if (P.doi[i]) L.push('DO  - ' + P.doi[i], 'UR  - https://doi.org/' + P.doi[i]);
+  L.push('ER  - '); return L.join('\n');
+}
+function download(name, text, type){
+  const b = new Blob([text], {type: type + ';charset=utf-8'}); const u = URL.createObjectURL(b);
+  const a = document.createElement('a'); a.href = u; a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 1000);
+}
+function exportRefs(ids, fmtName){
+  if (fmtName === 'bib') download('pa-atlas-references.bib', ids.map(bibtex).join('\n\n'), 'application/x-bibtex');
+  else if (fmtName === 'ris') download('pa-atlas-references.ris', ids.map(ris).join('\n\n'), 'application/x-research-info-systems');
+  else download('pa-atlas-references-apa.txt', ids.map(apa).sort((x,y) => x.localeCompare(y)).join('\n\n'), 'text/plain');
 }
 function similar(i){
   if (!EMB) return [];
@@ -288,6 +325,13 @@ $('#modal').addEventListener('click', e => { if (e.target.id === 'modal') $('#mo
 document.addEventListener('click', async e => {
   const fb = e.target.closest('[data-fb]');
   if (fb){ e.preventDefault(); go('about'); setTimeout(() => document.getElementById('feedback').scrollIntoView({behavior:'smooth'}), 50); return; }
+  const ex = e.target.closest('[data-exp]');
+  if (ex){
+    const ids = ex.dataset.i != null ? [+ex.dataset.i] : (current.filtered || []).slice(0, 200);
+    exportRefs(ids, ex.dataset.exp); return;
+  }
+  const au = e.target.closest('[data-author]');
+  if (au){ $('#modal').hidden = true; go('search'); showAuthor(au.dataset.author); return; }
   const t = e.target.closest('[data-topic],[data-similar],[data-cite],[data-toggle],[data-ex],[data-j]');
   if (!t) return;
   if (t.dataset.topic != null){ $('#modal').hidden = true; go('search'); showTopic(+t.dataset.topic); }
@@ -315,6 +359,7 @@ function showTopic(ti){
   current = {ids, score: new Float32Array(N), filtered: ids}; shown = 0;
   $('#results').innerHTML = '';
   $('#resInfo').textContent = `${fmt(ids.length)} ورقة في هذا الموضوع${s==='rel' ? ' (مرتبة بالأكثر استشهاداً)' : ''}`;
+  renderInsights(ids, ids, ti);
   showMore();
   window.scrollTo({top:0, behavior:'smooth'});
 }
@@ -325,6 +370,167 @@ function showJournal(ji){
   ids.sort((a,b) => P.y[b]-P.y[a]);
   current = {ids, score: new Float32Array(N)}; rerun();
 }
+
+// ---------------- insights: trend, researchers, related topics, export ----------------
+let YT = null;
+function yearTotals(){ if (YT) return YT; YT = {}; for (let i = 0; i < N; i++) YT[P.y[i]] = (YT[P.y[i]]||0) + 1; return YT; }
+function trendSet(ids){
+  // the papers that really address the query: exact-term matches if any, else the closest 300
+  if (current.pb){ const s = ids.filter(i => current.pb[i] > 0); if (s.length >= 15) return s; }
+  return ids.slice(0, 300);
+}
+function years(){ const y = []; for (let k = M.years[0]; k <= M.years[1]; k++) y.push(k); return y; }
+function trendSVG(series, opts={}){
+  // series: [{name, color, vals:{year:share}}]
+  const ys = years(), W = 560, H = opts.h || 170, pl = 40, pr = 12, pt = 12, pb = 26;
+  const mx = Math.max(0.0001, ...series.flatMap(s => ys.map(y => s.vals[y]||0)));
+  const x = k => pl + (k/(ys.length-1)) * (W-pl-pr), yv = v => pt + (1 - v/mx) * (H-pt-pb);
+  let g = `<svg viewBox="0 0 ${W} ${H}" class="trend" role="img" aria-label="${esc(opts.label||'تطور عدد الدراسات عبر السنوات')}" direction="ltr">`;
+  for (let t = 0; t <= 3; t++){ const v = mx*t/3, yy = yv(v); g += `<line x1="${pl}" x2="${W-pr}" y1="${yy}" y2="${yy}" class="grid"/><text x="${pl-6}" y="${yy+4}" class="ax" text-anchor="end">${opts.pct ? (v*100).toFixed(v*100<1?1:0)+'%' : Math.round(v)}</text>`; }
+  ys.forEach((y,k) => { if (k % 2 === 0 || k === ys.length-1) g += `<text x="${x(k)}" y="${H-8}" class="ax" text-anchor="middle">${y}</text>`; });
+  for (const s of series){
+    const pts = ys.map((y,k) => `${x(k)},${yv(s.vals[y]||0)}`).join(' ');
+    g += `<polyline points="${pts}" fill="none" stroke="${s.color}" stroke-width="2.5" stroke-linejoin="round"/>`;
+    ys.forEach((y,k) => g += `<circle cx="${x(k)}" cy="${yv(s.vals[y]||0)}" r="3" fill="${s.color}"><title>${esc(s.name)} — ${y}: ${opts.pct ? ((s.vals[y]||0)*100).toFixed(2)+'%' : (s.vals[y]||0)}</title></circle>`);
+  }
+  return g + '</svg>';
+}
+function shareByYear(set){
+  const c = {}; for (const i of set) c[P.y[i]] = (c[P.y[i]]||0) + 1;
+  const T = yearTotals(), out = {}, raw = {}; for (const y of years()){ out[y] = (c[y]||0) / (T[y]||1); raw[y] = c[y]||0; }
+  return {share: out, raw};
+}
+function trendNote(raw){
+  const ys = years().filter(y => y < new Date().getFullYear()); // last complete years
+  const a = ys.slice(0,3).reduce((s,y) => s + raw[y], 0), b = ys.slice(-3).reduce((s,y) => s + raw[y], 0);
+  if (a + b < 8) return '';
+  const r = (b+1)/(a+1);
+  return r > 1.6 ? 'اهتمام متصاعد بوضوح في السنوات الأخيرة' : r < 0.65 ? 'اهتمام متراجع مقارنة ببداية الفترة' : 'اهتمام مستقر نسبياً عبر الفترة';
+}
+function topAuthors(set, k=8){
+  const m = new Map();
+  for (const i of set) for (const a of (P.af[i]||[])){ const o = m.get(a) || {n:0, c:0}; o.n++; o.c += P.c[i]; m.set(a, o); }
+  return [...m.entries()].filter(([,o]) => o.n >= 2).sort((x,y) => y[1].n - x[1].n || y[1].c - x[1].c).slice(0, k);
+}
+function renderInsights(tset, ids, ti){
+  const box = $('#insights');
+  if (!ids.length){ box.innerHTML = ''; return; }
+  const {raw} = shareByYear(tset);
+  const note = trendNote(raw);
+  const auth = topAuthors(tset);
+  const rel = ti != null ? (M.topics[ti].rel || []).filter(r => r[1] > 0.8).slice(0, 5) : [];
+  box.innerHTML = `<details class="insights" ${innerWidth > 640 ? 'open' : ''}><summary>نظرة تحليلية على النتائج</summary>
+    <div class="ingrid">
+      <div class="incard"><h4>الاتجاه البحثي عبر السنوات</h4>${trendSVG([{name:'عدد الدراسات', color:'#0f5f5a', vals:raw}], {h:150})}
+        <p class="muted">${note ? '<b>' + note + '.</b> ' : ''}محسوب على ${fmt(tset.length)} دراسة تتناول الموضوع مباشرة. سنة ${M.years[1]} لم تكتمل بعد.</p></div>
+      <div class="incard"><h4>أبرز الباحثين</h4>${auth.length ? `<ol class="authors">${auth.map(([n,o]) => `<li><button data-author="${esc(n)}" dir="ltr">${esc(n)}</button><span>${fmt(o.n)} دراسات · ${fmt(o.c)} استشهاداً</span></li>`).join('')}</ol><p class="muted">الأكثر نشراً في هذه النتائج داخل مجلات المكتبة. الأسماء كما ترد في قاعدة البيانات، وقد يتكرر الباحث بصيغتين.</p>` : '<p class="muted">لا يوجد باحث له أكثر من دراسة في هذه النتائج.</p>'}</div>
+      ${rel.length ? `<div class="incard"><h4>موضوعات مرتبطة</h4><div class="chips">${rel.map(([j]) => `<button class="chip" data-topic="${j}">${esc(M.topics[j].ar)}</button>`).join('')}</div></div>` : ''}
+      <div class="incard"><h4>تصدير المراجع</h4><p class="muted">نزّل مراجع ${ids.length > 200 ? 'أول 200 نتيجة' : 'هذه النتائج'} لاستيرادها في Zotero أو Mendeley أو EndNote.</p>
+        <div class="expbtns"><button data-exp="apa">APA 7</button><button data-exp="bib">BibTeX</button><button data-exp="ris">RIS</button></div></div>
+    </div></details>`;
+}
+function showAuthor(name){
+  currentTopic = null; lastQuery = '';
+  $('#welcome').hidden = true; document.querySelector('.intro').hidden = true;
+  const ids = []; for (let i = 0; i < N; i++) if ((P.af[i]||[]).includes(name)) ids.push(i);
+  ids.sort((a,b) => P.y[b]-P.y[a]);
+  $('#topicHits').innerHTML = `دراسات الباحث: <b dir="ltr">${esc(name)}</b>`;
+  current = {ids, score: new Float32Array(N), filtered: ids}; shown = 0;
+  $('#results').innerHTML = ''; $('#resInfo').textContent = `${fmt(ids.length)} دراسة في مجلات المكتبة`;
+  renderInsights(ids, ids, null); showMore(); window.scrollTo({top:0, behavior:'smooth'});
+}
+
+// ---------------- trends tab ----------------
+const TCOL = ['#0f5f5a','#c27c0e','#7a5195'];
+function termSet(term){
+  const en = translate(term);
+  const pq = queryPhrases(en || term);
+  if (pq.hits.length){
+    const multi = pq.hits.filter(h => h[1] === 1).map(h => h[0]);
+    const want = new Set(multi.length ? multi : pq.hits.map(h => h[0]));
+    const s = []; for (let i = 0; i < N; i++) if (P.ph[i].some(k => want.has(k))) s.push(i);
+    if (s.length) return s;
+  }
+  const toks = tokens(en || term); if (!toks.length) return [];
+  const idx = keywordIndex(), s = []; for (let i = 0; i < N; i++) if (toks.every(w => idx[i].includes(w))) s.push(i);
+  return s;
+}
+function runTrends(){
+  const terms = $('#trendQ').value.split(/[،,]/).map(s => s.trim()).filter(Boolean).slice(0, 3);
+  if (!terms.length) return;
+  const series = terms.map((t,k) => { const s = termSet(t); const sh = shareByYear(s); return {name:t, color:TCOL[k], vals:sh.share, raw:sh.raw, n:s.length, note:trendNote(sh.raw)}; });
+  $('#trendOut').innerHTML = `<div class="incard trendbig">${trendSVG(series, {pct:true, h:260, label:'نسبة الدراسات سنوياً'})}
+    <div class="legend2">${series.map(s => `<span><i style="background:${s.color}"></i>${esc(s.name)}: ${fmt(s.n)} دراسة${s.note ? ' — ' + s.note : ''}</span>`).join('')}</div>
+    <p class="muted">النسبة = دراسات المصطلح في السنة ÷ كل دراسات المكتبة في السنة نفسها. سنة ${M.years[1]} لم تكتمل بعد.</p></div>`;
+}
+$('#trendForm').addEventListener('submit', e => { e.preventDefault(); runTrends(); });
+
+// ---------------- relations tab ----------------
+let relInit = false;
+function initRel(){
+  if (relInit) return; relInit = true;
+  const svg = $('#relSvg'); const order = M.areaOrder || M.areas.map((a,i) => i);
+  const cols = innerWidth < 700 ? 2 : 4, PW = 250, PH = 190, GAP = 0, W = cols * PW, rows = Math.ceil(order.length / cols), H = rows * PH;
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.style.direction = 'ltr';
+  const pos = [];
+  let g = '';
+  order.forEach((ai, k) => {
+    const col = k % cols, row = Math.floor(k / cols), x0 = W - (col+1) * PW, y0 = row * PH; // RTL: first area at the right
+    const a = M.areas[ai];
+    g += `<rect x="${x0+6}" y="${y0+6}" width="${PW-12}" height="${PH-12}" rx="12" class="panel"/>`;
+    g += `<text x="${x0+PW-18}" y="${y0+28}" class="ptitle" text-anchor="end">${esc(a.ar)}</text>`;
+    const ts = M.topics.map((t,i) => [t,i]).filter(([t]) => t.area === ai).sort((x,y) => y[0].n - x[0].n);
+    const per = Math.ceil(Math.sqrt(ts.length * 1.8)), cw = (PW-40) / per, rh = Math.min(42, (PH-60) / Math.ceil(ts.length / per));
+    ts.forEach(([t,i], m) => { const c = m % per, r = Math.floor(m / per);
+      pos[i] = [x0 + PW - 28 - c*cw - cw/2 + 8, y0 + 58 + r*rh];
+      const rad = 4 + Math.sqrt(t.n) * 0.33;
+      g += `<g class="node" data-node="${i}" tabindex="0"><circle cx="${pos[i][0]}" cy="${pos[i][1]}" r="${Math.min(rad, 15)}" fill="${a.color}"/><title>${esc(t.ar)} (${t.n})</title></g>`; });
+  });
+  g += '<g id="relLines"></g><g id="relLabels"></g>';
+  svg.innerHTML = g;
+  const pick = i => {
+    const rel = (M.topics[i].rel || []).slice(0, 6).map(r => r[0]);
+    $('#relLines').innerHTML = rel.map(j => `<line x1="${pos[i][0]}" y1="${pos[i][1]}" x2="${pos[j][0]}" y2="${pos[j][1]}" class="edge on"/>`).join('');
+    const boxes = []; let lab = '';
+    [i].forEach((j,k) => { const w = M.topics[j].ar.length * 6.2, x = Math.max(w/2 + 4, Math.min(W - w/2 - 4, pos[j][0]));
+      let y = pos[j][1] - 18;
+      for (let tries = 0; tries < 6 && boxes.some(b => Math.abs(b[0]-x) < (b[2]+w)/2 && Math.abs(b[1]-y) < 14); tries++) y += tries % 2 ? -32 - tries*6 : 34 + tries*6;
+      boxes.push([x, y, w]);
+      lab += `<text x="${x}" y="${y}" class="nlabel ${k ? '' : 'main'}" text-anchor="middle">${esc(M.topics[j].ar)}</text>`; });
+    $('#relLabels').innerHTML = lab;
+    svg.querySelectorAll('.node').forEach(n => n.classList.toggle('dim', +n.dataset.node !== i && !rel.includes(+n.dataset.node)));
+    const t = M.topics[i];
+    $('#relInfo').innerHTML = `<div class="incard"><h4>${esc(t.ar)} <span class="muted" dir="ltr">${esc(t.en)}</span></h4>
+      <p class="muted">${esc(M.areas[t.area].ar)} · ${fmt(t.n)} دراسة</p><p>أقرب الموضوعات إليه في المعنى:</p>
+      <div class="chips">${rel.map(j => `<button class="chip" data-topic="${j}">${esc(M.topics[j].ar)}</button>`).join('')}</div>
+      <p><button class="fbbtn" data-topic="${i}">عرض دراسات هذا الموضوع</button></p></div>`;
+  };
+  svg.addEventListener('click', e => { const n = e.target.closest('[data-node]'); if (n) pick(+n.dataset.node); });
+  svg.addEventListener('keydown', e => { const n = e.target.closest('[data-node]'); if (n && (e.key === 'Enter' || e.key === ' ')){ e.preventDefault(); pick(+n.dataset.node); } });
+  const start = M.topics.findIndex(t => t.ar.startsWith('القيادة في القطاع العام')); pick(start >= 0 ? start : 0);
+}
+
+// ---------------- Saudi tab ----------------
+const SECN = {health:'الصحة',digital:'التحول الرقمي والتقنية',hr:'الموارد البشرية والعمل',finance:'المالية والاقتصاد',edu:'التعليم والجامعات',local:'البلديات والمدن',env:'الطاقة والبيئة والاستدامة',women:'المرأة والنوع الاجتماعي'};
+let saFilter = null;
+function renderSaudi(){
+  const mode = +document.querySelector('input[name="saMode"]:checked').value;
+  const all = []; for (let i = 0; i < N; i++) if (P.sa[i] && (mode === 3 || P.sa[i] === 1)) all.push(i);
+  const sec = {}, ar = {};
+  for (const i of all){ for (const s of P.sec[i]) sec[s] = (sec[s]||0) + 1; const a = M.topics[P.tp[i]].area; ar[a] = (ar[a]||0) + 1; }
+  let ids = all;
+  if (saFilter){ ids = all.filter(i => saFilter[0] === 's' ? P.sec[i].includes(saFilter[1]) : M.topics[P.tp[i]].area === +saFilter[1]); }
+  ids.sort((a,b) => P.y[b]-P.y[a]);
+  const chip = (key, label, n) => `<button class="chip ${saFilter && saFilter.join() === key.join() ? 'sel' : ''}" data-sa="${key.join(':')}">${esc(label)} (${n})</button>`;
+  $('#saSummary').innerHTML = `<div class="incard"><h4>${fmt(all.length)} دراسة${saFilter ? ` — المعروض ${fmt(ids.length)}` : ''}</h4>
+    <p class="muted">بحسب القطاع:</p><div class="chips">${Object.entries(sec).sort((x,y)=>y[1]-x[1]).map(([k,n]) => chip(['s',k], SECN[k], n)).join('')}</div>
+    <p class="muted">بحسب القضية الإدارية:</p><div class="chips">${Object.entries(ar).sort((x,y)=>y[1]-x[1]).map(([k,n]) => chip(['a',k], M.areas[k].ar, n)).join('')}${saFilter ? '<button class="chip area" data-sa="">إظهار الكل ×</button>' : ''}</div>
+    <p class="muted">${trendSVG([{name:'دراسات عن المملكة', color:'#0f5f5a', vals:shareByYear(all).raw}], {h:120})}</p>
+    <p class="muted">الحصر آلي: دراسة تذكر المملكة أو مدنها أو رؤية 2030 في عنوانها أو ملخصها أو كلماتها المفتاحية. التصنيف بحسب القطاع بالكلمات، وقد تقع الدراسة في أكثر من قطاع.</p></div>`;
+  $('#saResults').innerHTML = ids.map(card).join('');
+}
+document.addEventListener('change', e => { if (e.target.name === 'saMode'){ saFilter = null; renderSaudi(); } });
+document.addEventListener('click', e => { const b = e.target.closest('[data-sa]'); if (!b) return; saFilter = b.dataset.sa ? b.dataset.sa.split(':') : null; renderSaudi(); });
 
 // ---------------- examples ----------------
 function buildExamples(){
@@ -469,6 +675,8 @@ function go(v){
   document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.dataset.view === v));
   document.querySelectorAll('.view').forEach(s => s.classList.toggle('active', s.id === 'view-' + v));
   if (v === 'map') initMap();
+  if (v === 'rel') initRel();
+  if (v === 'saudi') renderSaudi();
 }
 document.querySelectorAll('.tab').forEach(t => t.addEventListener('click', () => go(t.dataset.view)));
 $('#searchForm').addEventListener('submit', e => { e.preventDefault(); runSearch($('#q').value); });

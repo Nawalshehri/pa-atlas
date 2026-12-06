@@ -135,3 +135,37 @@ footer{text-align:center;color:var(--muted);font-size:.78rem;padding:24px 12px}
 
 .badge.core{color:#0f5f5a;background:#e8f2f0}
 .badge.adj{color:#8a5a00;background:#fdf3dc}
+.insights{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:10px 14px;margin:6px 0 12px}
+.insights summary{cursor:pointer;font-weight:600;color:var(--accent)}
+.ingrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin-top:10px}
+.incard{background:#faf9f5;border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.incard h4{margin:0 0 6px;font-size:.95rem}
+svg.trend{width:100%;height:auto;display:block}
+svg.trend .grid{stroke:#e4e2da}svg.trend .ax{font-size:10px;fill:#667085;font-family:inherit}
+.authors{margin:0;padding-inline-start:18px;font-size:.86rem}
+.authors li{margin:3px 0}.authors li span{color:var(--muted);font-size:.78rem;margin-inline-start:6px}
+.authors button{border:0;background:none;padding:0;font:inherit;color:var(--accent);cursor:pointer}
+.authors button:hover{text-decoration:underline}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip.sel{background:var(--accent);color:#fff}
+.expbtns{display:flex;gap:8px;flex-wrap:wrap}
+.expbtns button{font:inherit;font-size:.85rem;padding:6px 14px;border-radius:999px;border:1px solid var(--accent);background:#fff;color:var(--accent);cursor:pointer}
+.expbtns button:hover{background:var(--accent2)}
+.trendbig{margin-top:12px}
+.legend2{display:flex;flex-wrap:wrap;gap:14px;font-size:.88rem;margin-top:6px}
+.legend2 i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-inline-end:6px;vertical-align:middle}
+.relwrap{background:#fff;border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
+#relSvg{width:100%;height:auto;display:block}
+#relSvg .edge{stroke:#c9c6bb;stroke-width:1;opacity:.6}
+#relSvg .edge.on{stroke:#0f5f5a;stroke-width:2.2;opacity:1}
+#relSvg .node{cursor:pointer}#relSvg .node circle{stroke:#fff;stroke-width:1.5;opacity:.9}
+#relSvg .node.dim circle{opacity:.18}
+#relSvg .nlabel{font-size:11px;fill:#1d2433;paint-order:stroke;stroke:#fff;stroke-width:3px;pointer-events:none;font-family:inherit}
+.relinfo{margin-top:12px}
+.sabar{display:flex;gap:16px;flex-wrap:wrap;margin-bottom:10px}
+#saResults{margin-top:12px}
+#relSvg .panel{fill:#faf9f5;stroke:#e4e2da}
+#relSvg .ptitle{font-size:12.5px;font-weight:700;fill:#1d2433;font-family:inherit}
+#relSvg .nlabel.main{font-weight:700;font-size:12.5px}
+#relSvg .node:not(.dim) circle{opacity:1}
+#relSvg .node.dim circle{opacity:.22}

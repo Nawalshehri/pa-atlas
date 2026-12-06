@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
-<link rel="stylesheet" href="style.css?v=20261206c">
+<link rel="stylesheet" href="style.css?v=20261206h">
 </head>
 <body>
 <header class="top">
@@ -23,6 +23,9 @@
   <nav class="tabs" role="tablist">
     <button class="tab active" data-view="search" role="tab">البحث</button>
     <button class="tab" data-view="topics" role="tab">الموضوعات</button>
+    <button class="tab" data-view="trends" role="tab">الاتجاهات</button>
+    <button class="tab" data-view="rel" role="tab">العلاقات</button>
+    <button class="tab" data-view="saudi" role="tab">الإدارة العامة السعودية</button>
     <button class="tab" data-view="map" role="tab">الخريطة</button>
     <button class="tab" data-view="journals" role="tab">المجلات</button>
     <button class="tab" data-view="about" role="tab">عن المكتبة</button>
@@ -68,6 +71,7 @@
   </details>
   <div id="topicHits" class="topichits"></div>
   <div id="resInfo" class="resinfo"></div>
+  <div id="insights"></div>
   <div id="results" class="results"></div>
   <button id="more" class="more" hidden>عرض المزيد</button>
   <div id="welcome" class="welcome">
@@ -81,6 +85,34 @@
 <section id="view-topics" class="view">
   <p class="lead">شجرة موضوعات المجال كما تكشفها الأوراق نفسها: جُمعت الأوراق المتقاربة في المعنى آلياً في موضوعات، ثم في مجالات أوسع. اضغط أي موضوع لعرض أوراقه.</p>
   <div id="tree" class="tree"></div>
+</section>
+
+<!-- TRENDS -->
+<section id="view-trends" class="view">
+  <p class="lead">تتبّع تطور الاهتمام البحثي بموضوع أو أكثر عبر السنوات. اكتب حتى ثلاثة مصطلحات بالعربي أو الإنجليزي، وافصل بينها بفاصلة. يعرض الرسم نسبة الدراسات التي تتناول كل مصطلح من مجموع ما نُشر في المكتبة كل عام، فلا يتأثر بتغيّر حجم النشر من سنة لأخرى.</p>
+  <form id="trendForm" class="searchbox" autocomplete="off">
+    <input id="trendQ" type="search" placeholder="مثال: الذكاء الاصطناعي، العمل عن بعد، الحكومة الإلكترونية">
+    <button type="submit">اعرض الاتجاه</button>
+  </form>
+  <div id="trendOut"></div>
+</section>
+
+<!-- RELATIONS -->
+<section id="view-rel" class="view">
+  <p class="lead">كل مربع مجال بحثي، وكل دائرة داخله موضوع، وحجمها بعدد دراساته. اضغط أي موضوع فتظهر خطوط تصله بأقرب الموضوعات إليه في المعنى، حتى لو كانت في مجالات أخرى، مثل ارتباط القيادة بالابتكار والدافعية والأداء.</p>
+  <div class="relwrap"><svg id="relSvg" role="img" aria-label="خريطة العلاقات بين الموضوعات"></svg></div>
+  <div id="relInfo" class="relinfo"></div>
+</section>
+
+<!-- SAUDI -->
+<section id="view-saudi" class="view">
+  <p class="lead">الدراسات المنشورة في مجلات المكتبة عن المملكة العربية السعودية وقطاعها الحكومي، مصنفة بحسب القطاع والقضية الإدارية.</p>
+  <div class="sabar">
+    <label class="chk"><input type="radio" name="saMode" value="1" checked> دراسات عن المملكة</label>
+    <label class="chk"><input type="radio" name="saMode" value="3"> مع دراسات باحثين من مؤسسات سعودية</label>
+  </div>
+  <div id="saSummary"></div>
+  <div id="saResults" class="results"></div>
 </section>
 
 <!-- MAP -->
@@ -156,6 +188,6 @@
 <div id="modal" class="modal" hidden><div class="modal-card"><button class="x" id="modalX" aria-label="إغلاق">×</button><div id="modalBody"></div></div></div>
 
 <footer>أطلس أبحاث الإدارة العامة · البيانات من OpenAlex · التصنيف من SCImago<br><a href="#feedback" data-fb="1">ملاحظاتكم ومقترحاتكم محلّ ترحيب</a></footer>
-<script type="module" src="app.js?v=20261206c"></script>
+<script type="module" src="app.js?v=20261206h"></script>
 </body>
 </html>
