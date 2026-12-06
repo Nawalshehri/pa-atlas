@@ -169,3 +169,4 @@ svg.trend .grid{stroke:#e4e2da}svg.trend .ax{font-size:10px;fill:#667085;font-fa
 #relSvg .nlabel.main{font-weight:700;font-size:12.5px}
 #relSvg .node:not(.dim) circle{opacity:1}
 #relSvg .node.dim circle{opacity:.22}
+.welcome .exlabel{margin:0 0 8px;font-size:.88rem;color:var(--muted)}
