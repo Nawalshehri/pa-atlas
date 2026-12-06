@@ -13,7 +13,7 @@ let semState = 'idle'; // idle | loading | ready | failed
 let current = [], shown = 0, lastQuery = '';
 
 // ---------------- load ----------------
-const V = '20261206u';
+const V = '20261206v';
 async function loadJSON(u){ const r = await fetch(u + '?v=' + V); if(!r.ok) throw new Error(u); return r.json(); }
 async function init(){
   [M, P] = await Promise.all([loadJSON('data/meta.json'), loadJSON('data/papers.json')]);
@@ -64,7 +64,9 @@ function buildFilters(){
   const y0 = $('#fY0'), y1 = $('#fY1');
   for (let y = M.years[0]; y <= M.years[1]; y++){ y0.add(new Option(y, y)); y1.add(new Option(y, y)); }
   y0.value = M.years[0]; y1.value = M.years[1];
-  ['#fGroup','#fQ','#fJ','#fY0','#fY1','#fSort','#fOpen','#fCore'].forEach(s => $(s).addEventListener('change', () => lastQuery || currentTopic != null ? rerun() : null));
+  ['#fGroup','#fQ','#fJ','#fY0','#fY1','#fSort','#fOpen','#fCore'].forEach(s => $(s).addEventListener('change', () => {
+    if (s === '#fJ' && !lastQuery && currentTopic == null){ const v = $('#fJ').value; if (v !== '') return showJournal(+v); }
+    return lastQuery || currentTopic != null || current.journal != null ? rerun() : null; }));
 }
 function passes(i){
   const jn = M.journals[P.j[i]];
@@ -238,7 +240,7 @@ function rerun(){
     ? (semState === 'ready' ? `${fmt(ids.length)} ورقة مرتبطة بموضوعك (بالكلمات المفتاحية والمعنى)` : `${fmt(ids.length)} ورقة تحتوي كلمات البحث`)
     + (current.phrases && current.phrases.length ? ` — الأوراق التي تتناول «${current.phrases.join('»، «')}» تحديداً تظهر أولاً` : '')
     : (semState === 'loading' ? 'لا نتائج بالكلمات المفتاحية بعد — انتظر اكتمال تجهيز البحث بالمعنى، وستظهر النتائج تلقائياً.' : 'لا توجد نتائج مطابقة للفلاتر المختارة.');
-  renderInsights(trendSet(ids), ids, null);
+  if (current.journal != null) $('#insights').innerHTML = ''; else renderInsights(trendSet(ids), ids, null);
   showMore();
 }
 function showMore(){
@@ -347,6 +349,7 @@ document.addEventListener('click', async e => {
   }
   else if (t.dataset.toggle != null){ const el = $('#abs' + t.dataset.toggle); el.classList.toggle('open'); t.textContent = el.classList.contains('open') ? 'إخفاء' : 'عرض الملخص كاملاً'; }
   else if (t.dataset.ex != null){ $('#q').value = t.dataset.ex; runSearch(t.dataset.ex); }
+  else if (t.dataset.issue != null && current.journal != null){ showJournal(current.journal, t.dataset.issue); }
   else if (t.dataset.j != null){ go('search'); $('#fJ').value = t.dataset.j; $('#q').value = ''; showJournal(+t.dataset.j); }
 });
 
@@ -365,12 +368,53 @@ function showTopic(ti){
   showMore();
   window.scrollTo({top:0, behavior:'smooth'});
 }
-function showJournal(ji){
+// ---------------- journal issues browser ----------------
+function volIss(i){
+  const d = P.doi[i] || '', b = P.bib[i] || [];
+  let m = /^10\.(36715|33948)\/\d{4}-(\d{3})-(\d{3})-\d+$/i.exec(d);
+  if (m) return [String(+m[2]), String(+m[3])];
+  m = /ksu-cba-(\d+)-(\d+)-\d+$/i.exec(d);
+  if (m && !b[0]) return [m[1], m[2]];
+  return [b[0] || '', b[1] || ''];
+}
+function journalIssues(ji){
+  const g = new Map();
+  for (let i = 0; i < N; i++) if (P.j[i] === ji){
+    const [v, n] = volIss(i);
+    const k = v && n ? `${P.y[i]}|${v}|${n}` : 'early';
+    if (!g.has(k)) g.set(k, []); g.get(k).push(i);
+  }
+  const keys = [...g.keys()].filter(k => k !== 'early').sort((a,b) => {
+    const [ya,va,na] = a.split('|'), [yb,vb,nb] = b.split('|');
+    return (+yb - +ya) || (parseInt(vb) - parseInt(va)) || (irank(nb) - irank(na)) || nb.localeCompare(na);
+  });
+  if (g.has('early')) keys.push('early');
+  return {g, keys};
+}
+function irank(n){ const x = parseInt(n); return x >= 900 ? -1000 + x : x; }
+function pageOf(i){ const b = P.bib[i] || []; return parseInt(b[2]) || 1e9; }
+function showJournal(ji, key){
   currentTopic = null; lastQuery = '';
-  $('#welcome').hidden = true; $('#topicHits').innerHTML = '';
-  let ids = []; for (let i = 0; i < N; i++) if (P.j[i] === ji) ids.push(i);
-  ids.sort((a,b) => P.y[b]-P.y[a]);
-  current = {ids, score: new Float32Array(N)}; rerun();
+  $('#welcome').hidden = true;
+  const {g, keys} = journalIssues(ji);
+  if (!keys.length){ current = {ids: [], score: new Float32Array(N), journal: ji}; rerun(); return; }
+  if (key == null || !g.has(key) && key !== 'all') key = keys[0] === 'early' && keys.length > 1 ? keys[0] : keys[0];
+  const hasEarly = g.has('early');
+  const label = k => {
+    if (k === 'early') return `منشورة إلكترونياً ولم تُسند إلى عدد بعد (${g.get(k).length})`;
+    const [y, v, n] = k.split('|'); return `${y} — المجلد ${v}، ${parseInt(n) >= 900 ? 'عدد خاص' : 'العدد ' + n} (${g.get(k).length})`;
+  };
+  const latest = keys.find(k => k !== 'early');
+  const opts = [`<option value="all">كل الأعداد</option>`].concat(keys.map(k => `<option value="${k}"${k===key?' selected':''}>${label(k)}${k===latest?' — أحدث عدد':''}</option>`)).join('');
+  const jn = M.journals[ji];
+  $('#topicHits').innerHTML = `<div class="issuebar"><b>${esc(jn.name)}</b> <label>العدد: <select id="issueSel">${opts}</select></label>${hasEarly && key !== 'early' ? ` <button class="linkbtn" data-issue="early">أحدث الدراسات المنشورة إلكترونياً</button>` : ''}</div>`;
+  if (key === 'all') $('#issueSel').value = 'all';
+  $('#issueSel').onchange = e => showJournal(ji, e.target.value);
+  let ids = key === 'all' ? keys.flatMap(k => g.get(k)) : g.get(key).slice();
+  if (key !== 'all') ids.sort((a,b) => pageOf(a) - pageOf(b) || P.y[b] - P.y[a]);
+  current = {ids, score: new Float32Array(N), journal: ji, issue: key};
+  rerun();
+  $('#resInfo').textContent = `${fmt(current.filtered.length)} دراسة ${key === 'all' ? 'في كل أعداد المجلة المفهرسة' : key === 'early' ? 'منشورة إلكترونياً' : 'في هذا العدد'}`;
 }
 
 // ---------------- insights: trend, researchers, related topics, export ----------------
@@ -546,7 +590,7 @@ function buildJournals(){
   for (const g of M.groups){
     rows.push(`<tr class="grp"><td colspan="6">${esc(g)}</td></tr>`);
     M.journals.map((j,i)=>[j,i]).filter(([j]) => j.group === g).sort((a,b) => (b[0].sjr||0) - (a[0].sjr||0))
-      .forEach(([j,i]) => rows.push(`<tr><td class="name">${j.url ? `<a href="${esc(j.url)}" target="_blank" rel="noopener" title="الموقع الرسمي للمجلة">${esc(j.name)} ↗</a>` : esc(j.name)}<br><button class="jpapers" data-j="${i}">عرض أوراقها في المكتبة</button></td><td>${j.q ? `<span class="q ${j.q}">${j.q}</span>` : '—'}</td><td>${j.sjr ?? '—'}</td><td>${j.core ? '<span class="badge core">متخصصة</span>' : '<span class="badge adj">مجال مجاور</span>'}${j.arabic ? ' <span class="badge ar">عربية</span>' : ''}</td><td>${fmt(j.n)}</td><td class="hide-m" dir="ltr" style="text-align:right">${esc(j.publisher||'')}</td></tr>`));
+      .forEach(([j,i]) => rows.push(`<tr><td class="name">${j.url ? `<a href="${esc(j.url)}" target="_blank" rel="noopener" title="الموقع الرسمي للمجلة">${esc(j.name)} ↗</a>` : esc(j.name)}<br><button class="jpapers" data-j="${i}">تصفّح أعدادها وأحدث عدد</button></td><td>${j.q ? `<span class="q ${j.q}">${j.q}</span>` : '—'}</td><td>${j.sjr ?? '—'}</td><td>${j.core ? '<span class="badge core">متخصصة</span>' : '<span class="badge adj">مجال مجاور</span>'}${j.arabic ? ' <span class="badge ar">عربية</span>' : ''}</td><td>${fmt(j.n)}</td><td class="hide-m" dir="ltr" style="text-align:right">${esc(j.publisher||'')}</td></tr>`));
   }
   $('#jtable').innerHTML = `<table class="j"><thead><tr><th>المجلة</th><th>الربع</th><th>SJR</th><th>التخصص</th><th>الأوراق</th><th class="hide-m">الناشر</th></tr></thead><tbody>${rows.join('')}</tbody></table>`;
 }
