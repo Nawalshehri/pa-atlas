@@ -13,7 +13,7 @@ let semState = 'idle'; // idle | loading | ready | failed
 let current = [], shown = 0, lastQuery = '';
 
 // ---------------- load ----------------
-const V = '20261206i';
+const V = '20261206j';
 async function loadJSON(u){ const r = await fetch(u + '?v=' + V); if(!r.ok) throw new Error(u); return r.json(); }
 async function init(){
   [M, P] = await Promise.all([loadJSON('data/meta.json'), loadJSON('data/papers.json')]);
@@ -425,8 +425,6 @@ function renderInsights(tset, ids, ti){
         <p class="muted">${note ? '<b>' + note + '.</b> ' : ''}محسوب على ${fmt(tset.length)} دراسة تتناول الموضوع مباشرة. سنة ${M.years[1]} لم تكتمل بعد.</p></div>
       <div class="incard"><h4>أبرز الباحثين</h4>${auth.length ? `<ol class="authors">${auth.map(([n,o]) => `<li><button data-author="${esc(n)}" dir="ltr">${esc(n)}</button><span>${fmt(o.n)} دراسات · ${fmt(o.c)} استشهاداً</span></li>`).join('')}</ol><p class="muted">الأكثر نشراً في هذه النتائج داخل مجلات المكتبة. الأسماء كما ترد في قاعدة البيانات، وقد يتكرر الباحث بصيغتين.</p>` : '<p class="muted">لا يوجد باحث له أكثر من دراسة في هذه النتائج.</p>'}</div>
       ${rel.length ? `<div class="incard"><h4>موضوعات مرتبطة</h4><div class="chips">${rel.map(([j]) => `<button class="chip" data-topic="${j}">${esc(M.topics[j].ar)}</button>`).join('')}</div></div>` : ''}
-      <div class="incard"><h4>تصدير المراجع</h4><p class="muted">نزّل مراجع ${ids.length > 200 ? 'أول 200 نتيجة' : 'هذه النتائج'} لاستيرادها في Zotero أو Mendeley أو EndNote.</p>
-        <div class="expbtns"><button data-exp="apa">APA 7</button><button data-exp="bib">BibTeX</button><button data-exp="ris">RIS</button></div></div>
     </div></details>`;
 }
 function showAuthor(name){
