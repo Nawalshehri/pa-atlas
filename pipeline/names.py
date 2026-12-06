@@ -52,7 +52,8 @@ T={0:("السياسة الصحية والعدالة الصحية في أمريك
 100:("التخطيط الاستراتيجي والإدارة الاستراتيجية","Strategic planning & strategic management"),
 101:("إدارة المنظمات غير الربحية وقيادتها","Nonprofit management, boards & leadership"),102:("مالية المنظمات غير الربحية ومصادر إيراداتها","Nonprofit finance & revenue"),
 103:("المنظمات غير الحكومية وعلاقتها بالحكومة","NGOs & government relations"),104:("المؤسسات الاجتماعية وسندات الأثر الاجتماعي","Social enterprise & social impact bonds"),
-105:("العطاء الخيري وسلوك المتبرعين","Charitable giving & donor behavior"),106:("المجتمع المدني والمناصرة","Civil society & advocacy"),107:("التطوع وإدارة المتطوعين","Volunteering & volunteer management")}
+105:("العطاء الخيري وسلوك المتبرعين","Charitable giving & donor behavior"),106:("المجتمع المدني والمناصرة","Civil society & advocacy"),107:("التطوع وإدارة المتطوعين","Volunteering & volunteer management"),
+108:("القانون الإداري والقضاء الإداري","Administrative law & administrative justice")}
 A=[("القيادة والموارد البشرية والسلوك التنظيمي","Leadership, HRM & organizational behavior","#1b7f79",[8,42,44,49,55,74]),
 ("البيروقراطية والسياسة","Bureaucracy & politics","#7a5195",[18,50,58,87]),
 ("النوع الاجتماعي والمساواة","Gender & equity","#17becf",[95,26,92]),
@@ -64,7 +65,7 @@ A=[("القيادة والموارد البشرية والسلوك التنظي�
 ("الحكومة الرقمية والذكاء الاصطناعي","Digital government & AI","#1f6fd1",[16,19,35,40,43,47,64,97]),
 ("الشفافية ومكافحة الفساد","Transparency & anti-corruption","#8c564b",[12,22]),
 ("السياسات العامة وعملية صنعها","Public policy & the policy process","#e15759",[4,23,39,81]),
-("التنظيم والحوكمة متعددة المستويات","Regulation & multilevel governance","#9c755f",[48,51,76]),
+("التنظيم والحوكمة متعددة المستويات","Regulation & multilevel governance","#9c755f",[108,48,51,76]),
 ("الإدارة المحلية","Local administration","#4e9a06",[53,72,77]),
 ("إدارة الأزمات وجائحة كورونا","Crisis management & COVID-19","#b22222",[24,56,61,83,84,90,93]),
 ("السياسة الصحية والتأمين الصحي","Health policy & health insurance","#ff7f0e",[0,15,25,28,30,37,67,70,73,88]),
