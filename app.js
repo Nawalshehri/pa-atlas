@@ -15,7 +15,7 @@ window.__atlasSem = () => semState; // test hook (read-only)
 let current = [], shown = 0, lastQuery = '', lastRaw = '';
 
 // ---------------- load ----------------
-const V = '20261207e';
+const V = '20261207g';
 async function loadJSON(u){ const r = await fetch(u + '?v=' + V); if(!r.ok) throw new Error(u); return r.json(); }
 async function init(){
   [M, P] = await Promise.all([loadJSON('data/meta.json'), loadJSON('data/papers.json')]);
@@ -160,6 +160,36 @@ let PHI = null;
 const GEN = new Set(['management','public','sector','government','governments','organizations','organization','services','service','policy','research','study','analysis','effect','impact','role','agencies','employees']);
 let PDF = null;
 function phraseDF(){ if (PDF) return PDF; PDF = new Uint32Array(M.phrases.length); for (const ph of P.ph) for (const k of ph) PDF[k]++; return PDF; }
+// core term: the most specific word of the question (rarest in the library's titles and keywords,
+// e.g. "corruption" in "administrative corruption"). Studies that name it rank above studies that are
+// only close in meaning, so a specific term is not drowned by broader neighbours.
+const CORE_W = 0.06;
+let DFC = new Map();
+function stem(w){ return /[\u0600-\u06FF]/.test(w) ? w : w.slice(0, Math.min(w.length, Math.max(5, w.length - 3))); }
+function dfOf(st){
+  if (DFC.has(st)) return DFC.get(st);
+  const idx = keywordIndex(); let n = 0; for (let i = 0; i < N; i++) if (idx[i].includes(st)) n++;
+  DFC.set(st, n); return n;
+}
+let CI = null;
+function coreIndex(){  // titles + keywords + open-licence abstracts, built once
+  if (CI && CI.abs === !!ABS) return CI;
+  const idx = keywordIndex(); CI = new Array(N);
+  for (let i = 0; i < N; i++) CI[i] = ABS && ABS[i] ? idx[i] + ' ' + normAr(ABS[i][0].toLowerCase()) : idx[i];
+  CI.abs = !!ABS; return CI;
+}
+function coreBoost(q, en){
+  const out = new Float32Array(N);
+  const cands = [...new Set([...tokens(en || ''), ...tokens(q)])].map(stem).filter(st => st.length >= 4);
+  const scored = cands.map(st => [st, dfOf(st)]).filter(([,d]) => d >= 3 && d <= 0.05 * N).sort((a,b) => a[1] - b[1]);
+  if (!scored.length) return out;
+  // English core and its Arabic counterpart both count, so Arabic studies are not left out
+  const en0 = scored.find(([st]) => !/[\u0600-\u06FF]/.test(st)), ar0 = scored.find(([st]) => /[\u0600-\u06FF]/.test(st));
+  const keys = [en0 && en0[0], ar0 && ar0[0]].filter(Boolean);
+  const idx = coreIndex();
+  for (let i = 0; i < N; i++) if (keys.some(k => idx[i].includes(k))) out[i] = 1;
+  return out;
+}
 function queryPhrases(text){
   if (!PHI){ PHI = new Map(M.phrases.map((p,i) => [p,i])); }
   const df = phraseDF();
@@ -274,13 +304,14 @@ async function runSearch(q, silent){
   const kw = keywordScores(en ? lastQuery + ' ' + en : lastQuery);
   const pq = queryPhrases(en || lastQuery);
   const pb = phraseBoost(pq);
+  const core = coreBoost(lastQuery, en);
   let score;
   if (semState === 'ready' && EMB){
     const qv = await embedQuery(lastQuery);
     const sem = semScores(qv);
     const scale = M.embScale || 127;
     score = new Float32Array(N);
-    for (let i = 0; i < N; i++) score[i] = sem[i] / scale + 0.04 * kw.out[i] + 0.12 * pb[i] - (P.ha[i] ? 0 : 0.03);
+    for (let i = 0; i < N; i++) score[i] = sem[i] / scale + 0.04 * kw.out[i] + 0.12 * pb[i] + CORE_W * core[i] - (P.ha[i] ? 0 : 0.03);
   } else {
     score = kw.out;
     for (let i = 0; i < N; i++){ score[i] += pb[i]; if (score[i]) score[i] += Math.log1p(P.c[i]) * 0.001; }
