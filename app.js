@@ -15,7 +15,7 @@ window.__atlasSem = () => semState; // test hook (read-only)
 let current = [], shown = 0, lastQuery = '', lastRaw = '';
 
 // ---------------- load ----------------
-const V = '20261207g';
+const V = '20261207k';
 async function loadJSON(u){ const r = await fetch(u + '?v=' + V); if(!r.ok) throw new Error(u); return r.json(); }
 async function init(){
   [M, P] = await Promise.all([loadJSON('data/meta.json'), loadJSON('data/papers.json')]);
@@ -331,7 +331,7 @@ async function runSearch(q, silent){
   current.phrases = pq.list;
   current.phraseIds = pq.hits.map(h => h[0]);
   current.qEn = (en || lastQuery);
-  current.pb = pb;
+  current.pb = pb; current.core = core;
   // topics
   const cnt = new Map(); for (const i of ids.slice(0, 60)) cnt.set(P.tp[i], (cnt.get(P.tp[i])||0) + 1);
   const th = [...cnt.entries()].filter(([,c]) => c >= 6).sort((x,y) => y[1]-x[1]).slice(0, 4).map(([t]) => [M.topics[t], t]);
@@ -541,9 +541,17 @@ function showJournal(ji, key){
 let YT = null;
 function yearTotals(){ if (YT) return YT; YT = {}; for (let i = 0; i < N; i++) YT[P.y[i]] = (YT[P.y[i]]||0) + 1; return YT; }
 function trendSet(ids){
-  // the papers that really address the query: exact-term matches if any, else the closest 300
+  // the studies that really address the query: those naming the exact term (phrase), or, when that is
+  // rare, those naming its core word anywhere in the library (within the active filters); else the closest 300
+  let ph = [];
   if (current.pb){ let mx = 0; for (const i of ids) if (current.pb[i] > mx) mx = current.pb[i];
-    if (mx > 0){ const s = ids.filter(i => current.pb[i] >= mx * 0.6); if (s.length >= 5) return s; } }
+    if (mx > 0) ph = ids.filter(i => current.pb[i] >= mx * 0.6); }
+  if (ph.length >= 20) return ph;
+  if (current.core && current.core.some(v => v)){
+    const s = []; for (let i = 0; i < N; i++) if (current.core[i] && passes(i)) s.push(i);
+    if (s.length >= 10) return s;
+  }
+  if (ph.length >= 5) return ph;
   return ids.slice(0, 300);
 }
 function years(){ const y = []; for (let k = M.years[0]; k <= M.years[1]; k++) y.push(k); return y; }
@@ -556,9 +564,13 @@ function trendSVG(series, opts={}){
   for (let t = 0; t <= 3; t++){ const v = mx*t/3, yy = yv(v); g += `<line x1="${pl}" x2="${W-pr}" y1="${yy}" y2="${yy}" class="grid"/><text x="${pl-6}" y="${yy+4}" class="ax" text-anchor="end">${opts.pct ? (v*100).toFixed(v*100<1?1:0)+'%' : Math.round(v)}</text>`; }
   ys.forEach((y,k) => { if (k % 2 === 0 || k === ys.length-1) g += `<text x="${x(k)}" y="${H-8}" class="ax" text-anchor="middle">${y}</text>`; });
   for (const s of series){
-    const pts = ys.map((y,k) => `${x(k)},${yv(s.vals[y]||0)}`).join(' ');
+    const full = opts.partialLast ? ys.slice(0, -1) : ys;
+    const pts = full.map((y,k) => `${x(k)},${yv(s.vals[y]||0)}`).join(' ');
     g += `<polyline points="${pts}" fill="none" stroke="${s.color}" stroke-width="2.5" stroke-linejoin="round"/>`;
-    ys.forEach((y,k) => g += `<circle cx="${x(k)}" cy="${yv(s.vals[y]||0)}" r="3" fill="${s.color}"><title>${esc(s.name)} — ${y}: ${opts.pct ? ((s.vals[y]||0)*100).toFixed(2)+'%' : (s.vals[y]||0)}</title></circle>`);
+    if (opts.partialLast){ const k = ys.length-1; g += `<line x1="${x(k-1)}" y1="${yv(s.vals[ys[k-1]]||0)}" x2="${x(k)}" y2="${yv(s.vals[ys[k]]||0)}" stroke="${s.color}" stroke-width="2" stroke-dasharray="4 4"/>`; }
+    ys.forEach((y,k) => { const last = opts.partialLast && k === ys.length-1;
+      const tip = `${esc(s.name)} — ${y}: ${opts.pct ? ((s.vals[y]||0)*100).toFixed(2)+'%' : (s.vals[y]||0)}${s.raw ? ' (' + (s.raw[y]||0) + ' دراسة)' : ''}${last ? ' — سنة غير مكتملة' : ''}`;
+      g += `<circle cx="${x(k)}" cy="${yv(s.vals[y]||0)}" r="3" fill="${last ? '#fff' : s.color}" stroke="${s.color}" stroke-width="1.5"><title>${tip}</title></circle>`; });
   }
   return g + '</svg>';
 }
@@ -567,12 +579,41 @@ function shareByYear(set){
   const T = yearTotals(), out = {}, raw = {}; for (const y of years()){ out[y] = (c[y]||0) / (T[y]||1); raw[y] = c[y]||0; }
   return {share: out, raw};
 }
-function trendNote(raw){
-  const ys = years().filter(y => y < new Date().getFullYear()); // last complete years
-  const a = ys.slice(0,3).reduce((s,y) => s + raw[y], 0), b = ys.slice(-3).reduce((s,y) => s + raw[y], 0);
-  if (a + b < 8) return '';
-  const r = (b+1)/(a+1);
-  return r > 1.6 ? 'اهتمام متصاعد بوضوح في السنوات الأخيرة' : r < 0.65 ? 'اهتمام متراجع مقارنة ببداية الفترة' : 'اهتمام مستقر نسبياً عبر الفترة';
+// Trend verdict on the topic's SHARE of all atlas studies each year (so growth of the whole literature
+// does not read as growth of the topic), over complete years only, by a least-squares line weighted by
+// each year's total. Rising/declining: the share in the last 3 complete years differs from the first 3 by
+// 30% or more in the same direction as the fitted line; 'clear' when the line fits the years (R² ≥ 0.4),
+// 'tendency with fluctuation' otherwise. A mid-period peak that has since halved is reported as such.
+function trendVerdict(raw){
+  const cy = M.years[1];
+  const ys = years().filter(y => y < cy), T = yearTotals();
+  const n = ys.reduce((s,y) => s + raw[y], 0);
+  if (n < 30) return {label: '', text: n ? `عدد الدراسات (${fmt(n)}) غير كافٍ للحكم على الاتجاه.` : ''};
+  const sh = ys.map(y => raw[y] / T[y]), w = ys.map(y => T[y]);
+  const W = w.reduce((a,b)=>a+b,0), mx = ys.reduce((s,y,k)=>s+w[k]*y,0)/W, my = sh.reduce((s,v,k)=>s+w[k]*v,0)/W;
+  let sxy = 0, sxx = 0, syy = 0;
+  ys.forEach((y,k) => { sxy += w[k]*(y-mx)*(sh[k]-my); sxx += w[k]*(y-mx)**2; syy += w[k]*(sh[k]-my)**2; });
+  const slope = sxy / sxx, r2 = syy ? (sxy*sxy)/(sxx*syy) : 0;
+  const f0 = my + slope*(ys[0]-mx), f1 = my + slope*(ys[ys.length-1]-mx);
+  const rel = f1 / Math.max(f0, 1e-9);
+  const early = ys.slice(0,3), late = ys.slice(-3);
+  const c0 = early.reduce((s,y)=>s+raw[y],0), c1 = late.reduce((s,y)=>s+raw[y],0);
+  const p0 = c0 / early.reduce((s,y)=>s+T[y],0), p1 = c1 / late.reduce((s,y)=>s+T[y],0);
+  const q = p1 / Math.max(p0, 1e-9);  // the same early/late shares that the text shows
+  let label;
+  const kPeak = sh.indexOf(Math.max(...sh)), pLate = late.reduce((s2,y)=>s2+raw[y],0) / late.reduce((s2,y)=>s2+T[y],0);
+  if (kPeak > 0 && kPeak < ys.length - 2 && sh[kPeak] > 2 * Math.max(sh[0], 1e-9) && pLate < 0.6 * sh[kPeak])
+    label = `بلغ ذروته في ${ys[kPeak]} ثم تراجع`;
+  else if (c0 <= 3 && c1 >= 15) label = 'موضوع ناشئ: يكاد يغيب في بداية الفترة ويظهر بوضوح في السنوات الأخيرة';
+  else if (q >= 1.3 && slope > 0 && r2 >= 0.4) label = 'اهتمام متصاعد';
+  else if (q <= 0.77 && slope < 0 && r2 >= 0.4) label = 'اهتمام متراجع';
+  else if (q >= 1.3 && slope > 0) label = 'ميل إلى التصاعد مع تذبذب بين السنوات';
+  else if (q <= 0.77 && slope < 0) label = 'ميل إلى التراجع مع تذبذب بين السنوات';
+  else if (r2 < 0.4 && Math.max(...sh) > 1.6 * Math.max(my, 1e-9)) label = 'اهتمام متذبذب دون اتجاه ثابت';
+  else label = 'اهتمام مستقر نسبياً';
+  const pct = v => (v*100).toFixed(v*100 < 1 ? 2 : 1) + '%';
+  const text = `حصته من دراسات الأطلس ${pct(p0)} في ${early[0]}–${early[early.length-1]} مقابل ${pct(p1)} في ${late[0]}–${late[late.length-1]}.`;
+  return {label, text};
 }
 function topAuthors(set, k=8){
   const m = new Map();
@@ -617,14 +658,14 @@ function renderInsights(tset, ids, ti){
   current.tset = tset;
   const box = $('#insights');
   if (!ids.length){ box.innerHTML = ''; return; }
-  const {raw} = shareByYear(tset);
-  const note = trendNote(raw);
+  const {raw, share} = shareByYear(tset);
+  const tv = trendVerdict(raw);
   const auth = topAuthors(tset);
   const rel = ti != null ? (M.topics[ti].rel || []).filter(r => r[1] > 0.8).slice(0, 5) : [];
   box.innerHTML = `<details class="insights" ${innerWidth > 640 ? 'open' : ''}><summary>نظرة تحليلية على النتائج</summary>
     <div class="ingrid">
-      <div class="incard"><h4>الاتجاه البحثي عبر السنوات</h4>${trendSVG([{name:'عدد الدراسات', color:'#0f5f5a', vals:raw}], {h:150})}
-        <p class="muted">${note ? '<b>' + note + '.</b> ' : ''}محسوب على ${fmt(tset.length)} دراسة تتناول الموضوع مباشرة. سنة ${M.years[1]} لم تكتمل بعد.</p></div>
+      <div class="incard"><h4>الاتجاه البحثي عبر السنوات</h4>${trendSVG([{name:'نسبة الدراسات', color:'#0f5f5a', vals:share, raw}], {h:150, pct:true, partialLast:true, label:'نسبة دراسات الموضوع من إنتاج الأطلس السنوي'})}
+        <p class="muted">${tv.label ? '<b>' + tv.label + '.</b> ' : ''}${tv.text} سنة ${M.years[1]} غير مكتملة.</p></div>
       <div class="incard"><h4>الباحثون الأكثر نشراً ضمن نطاق الأطلس</h4>${auth.length ? `<ol class="authors">${auth.map(([n,o]) => `<li><button data-author="${esc(n)}" dir="ltr">${esc(n)}</button><span>${fmt(o.n)} دراسات · ${fmt(o.c)} استشهاداً</span></li>`).join('')}</ol><p class="muted">مرتبون بعدد دراساتهم في هذه النتائج داخل مجلات الأطلس فقط، والترتيب ليس تقييماً لمكانة الباحث أو جودة إنتاجه. الأسماء كما ترد في OpenAlex، وقد يظهر الباحث نفسه بصيغتين.</p>` : '<p class="muted">لا يوجد باحث له أكثر من دراسة في هذه النتائج.</p>'}</div>
       ${(() => { const co = coConcepts(tset); return co.length ? `<div class="incard"><h4>المفاهيم المتزامنة مع موضوع البحث</h4><ol class="authors">${co.map(o => `<li><button data-co="${o.n}">${esc(M.vars[o.n][0])}</button> <span class="arl" dir="ltr">${esc(M.vars[o.n][1])}</span><span title="عدد الدراسات التي ورد فيها المفهوم مع موضوعك">${fmt(o.c)} دراسة</span></li>`).join('')}</ol></div>` : ''; })()}
       ${rel.length ? `<div class="incard"><h4>موضوعات مرتبطة</h4><div class="chips">${rel.map(([j]) => `<button class="chip" data-topic="${j}">${esc(M.topics[j].ar)}</button>`).join('')}</div></div>` : ''}
@@ -659,9 +700,9 @@ function termSet(term){
 function runTrends(){
   const terms = $('#trendQ').value.split(/[،,]/).map(s => s.trim()).filter(Boolean).slice(0, 3);
   if (!terms.length) return;
-  const series = terms.map((t,k) => { const s = termSet(t); const sh = shareByYear(s); return {name:t, color:TCOL[k], vals:sh.share, raw:sh.raw, n:s.length, note:trendNote(sh.raw)}; });
-  $('#trendOut').innerHTML = `<div class="incard trendbig">${trendSVG(series, {pct:true, h:260, label:'نسبة الدراسات سنوياً'})}
-    <div class="legend2">${series.map(s => `<span><i style="background:${s.color}"></i>${esc(s.name)}: ${fmt(s.n)} دراسة${s.note ? ' — ' + s.note : ''}</span>`).join('')}</div>
+  const series = terms.map((t,k) => { const s = termSet(t); const sh = shareByYear(s); return {name:t, color:TCOL[k], vals:sh.share, raw:sh.raw, n:s.length, tv:trendVerdict(sh.raw)}; });
+  $('#trendOut').innerHTML = `<div class="incard trendbig">${trendSVG(series, {pct:true, h:260, partialLast:true, label:'نسبة الدراسات سنوياً'})}
+    <div class="legend2">${series.map(s => `<span><i style="background:${s.color}"></i>${esc(s.name)}: ${fmt(s.n)} دراسة${s.tv.label ? ' — <b>' + s.tv.label + '</b>' : ''}${s.tv.text ? '<br><small>' + s.tv.text + '</small>' : ''}</span>`).join('')}</div>
     <p class="muted">النسبة = دراسات المصطلح في السنة ÷ كل دراسات المكتبة في السنة نفسها. سنة ${M.years[1]} لم تكتمل بعد.</p></div>`;
 }
 $('#trendForm').addEventListener('submit', e => { e.preventDefault(); runTrends(); });
@@ -680,7 +721,7 @@ function renderSaudi(){
   $('#saSummary').innerHTML = `<div class="incard"><h4>${fmt(all.length)} دراسة${saFilter ? ` — المعروض ${fmt(ids.length)}` : ''}</h4>
     <p class="muted">بحسب القطاع:</p><div class="chips">${Object.entries(sec).sort((x,y)=>y[1]-x[1]).map(([k,n]) => chip(['s',k], SECN[k], n)).join('')}</div>
     <p class="muted">بحسب القضية الإدارية:</p><div class="chips">${Object.entries(ar).sort((x,y)=>y[1]-x[1]).map(([k,n]) => chip(['a',k], M.areas[k].ar, n)).join('')}${saFilter ? '<button class="chip area" data-sa="">إظهار الكل ×</button>' : ''}</div>
-    <p class="muted">${trendSVG([{name:'دراسات عن المملكة', color:'#0f5f5a', vals:shareByYear(all).raw}], {h:120})}</p>
+    <p class="muted">${trendSVG([{name:'دراسات عن المملكة', color:'#0f5f5a', vals:shareByYear(all).raw}], {h:120, partialLast:true})}</p>
     <p class="muted">الحصر آلي: دراسة تذكر المملكة أو مدنها أو رؤية 2030 في عنوانها أو ملخصها أو كلماتها المفتاحية. التصنيف بحسب القطاع بالكلمات، وقد تقع الدراسة في أكثر من قطاع.</p></div>`;
   $('#saResults').innerHTML = ids.map(card).join('');
 }
