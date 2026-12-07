@@ -15,7 +15,7 @@ window.__atlasSem = () => semState; // test hook (read-only)
 let current = [], shown = 0, lastQuery = '', lastRaw = '';
 
 // ---------------- load ----------------
-const V = '20261207c';
+const V = '20261207e';
 async function loadJSON(u){ const r = await fetch(u + '?v=' + V); if(!r.ok) throw new Error(u); return r.json(); }
 async function init(){
   [M, P] = await Promise.all([loadJSON('data/meta.json'), loadJSON('data/papers.json')]);
@@ -26,6 +26,9 @@ async function init(){
   loadJSON('data/abstracts.json').then(a => { ABS = a; });
   loadGlossary();
   loadEmb();
+  // start downloading the meaning model as soon as the page is ready, so it is usually
+  // ready (or nearly) by the time the visitor has typed a question; the search-box focus stays as a fallback
+  setTimeout(() => { if (semState === 'idle') ensureModel(); }, 1500);
   route();
 }
 async function loadEmb(){
@@ -592,7 +595,7 @@ function renderInsights(tset, ids, ti){
       <div class="incard"><h4>الاتجاه البحثي عبر السنوات</h4>${trendSVG([{name:'عدد الدراسات', color:'#0f5f5a', vals:raw}], {h:150})}
         <p class="muted">${note ? '<b>' + note + '.</b> ' : ''}محسوب على ${fmt(tset.length)} دراسة تتناول الموضوع مباشرة. سنة ${M.years[1]} لم تكتمل بعد.</p></div>
       <div class="incard"><h4>الباحثون الأكثر نشراً ضمن نطاق الأطلس</h4>${auth.length ? `<ol class="authors">${auth.map(([n,o]) => `<li><button data-author="${esc(n)}" dir="ltr">${esc(n)}</button><span>${fmt(o.n)} دراسات · ${fmt(o.c)} استشهاداً</span></li>`).join('')}</ol><p class="muted">مرتبون بعدد دراساتهم في هذه النتائج داخل مجلات الأطلس فقط، والترتيب ليس تقييماً لمكانة الباحث أو جودة إنتاجه. الأسماء كما ترد في OpenAlex، وقد يظهر الباحث نفسه بصيغتين.</p>` : '<p class="muted">لا يوجد باحث له أكثر من دراسة في هذه النتائج.</p>'}</div>
-      ${(() => { const co = coConcepts(tset); return co.length ? `<div class="incard"><h4>المفاهيم المتزامنة مع موضوع البحث</h4><ol class="authors">${co.map(o => `<li><button data-co="${o.n}">${esc(M.vars[o.n][0])}</button> <span class="arl" dir="ltr">${esc(M.vars[o.n][1])}</span><span title="عدد الدراسات التي ورد فيها المفهوم مع موضوعك، ونسبة تكرار اجتماعهما إلى المتوقع">${fmt(o.c)} دراسة · ×${o.lift.toFixed(1)}</span></li>`).join('')}</ol><p class="muted">المفاهيم التي وردت مع موضوعك في الدراسات نفسها (في العنوان أو الملخص أو الكلمات المفتاحية). الرقم الأول عدد هذه الدراسات، و(×) نسبة اجتماع المفهومين إلى المتوقع لو كان ورودهما مستقلاً؛ ولا يُعرض إلا ما بلغت نسبته 1.5 فأكثر. اضغط أي مفهوم لعرض الدراسات التي ورد فيها المفهومان.</p><p class="muted note">تعكس النتائج تزامن ظهور المفاهيم في الأدبيات المتاحة، ولا تعني بالضرورة أن الدراسات اختبرت علاقة مباشرة أو سببية بينها.</p></div>` : ''; })()}
+      ${(() => { const co = coConcepts(tset); return co.length ? `<div class="incard"><h4>المفاهيم المتزامنة مع موضوع البحث</h4><ol class="authors">${co.map(o => `<li><button data-co="${o.n}">${esc(M.vars[o.n][0])}</button> <span class="arl" dir="ltr">${esc(M.vars[o.n][1])}</span><span title="عدد الدراسات التي ورد فيها المفهوم مع موضوعك">${fmt(o.c)} دراسة</span></li>`).join('')}</ol></div>` : ''; })()}
       ${rel.length ? `<div class="incard"><h4>موضوعات مرتبطة</h4><div class="chips">${rel.map(([j]) => `<button class="chip" data-topic="${j}">${esc(M.topics[j].ar)}</button>`).join('')}</div></div>` : ''}
     </div></details>`;
 }
